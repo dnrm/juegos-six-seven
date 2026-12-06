@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es" class="tv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>Video de disculpa · juegos six seven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .phrase { display: flex; align-items: center; gap: 14px; width: 100%; justify-content: flex-start; text-align: left; background: var(--card-2); color: var(--text); font-family: var(--serif); font-weight: 400; font-size: clamp(1.2rem, 2.4vw, 1.7rem); border-radius: 20px; padding: 16px 20px; }
+    .phrase:hover { background: var(--card-2); }
+    .phrase .box { width: 28px; height: 28px; flex: none; border-radius: 8px; border: 2px solid var(--muted); display: grid; place-items: center; color: var(--ink); }
+    .phrase[aria-pressed="true"] .box { background: var(--pistachio); border-color: var(--pistachio); }
+    .phrase .box .icon { display: none; width: 20px; height: 20px; }
+    .phrase[aria-pressed="true"] .box .icon { display: block; }
+    .controversy { font-family: var(--serif); font-weight: 300; font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--peach); text-wrap: balance; }
+    .judge { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 20px; background: var(--card); }
+    .judge .name { font-size: 1.3rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .judge button.on.forgive { background: var(--pistachio); color: var(--ink); border-color: transparent; }
+    .judge button.on.cancel { background: var(--rose); color: var(--ink); border-color: transparent; }
+    .name-row { display: flex; gap: 8px; max-width: 520px; }
+    .name-row input { flex: 1; }
+    .player button { min-height: 0; padding: 0 4px; background: none; border: 0; color: var(--muted); font-size: 1.1rem; }
+    .verdict-word { font-size: clamp(4rem, 12vw, 9rem); line-height: 0.95; letter-spacing: -0.04em; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main id="view" aria-live="polite"></main>
+
+  <script src="/vendor/confetti.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    // Pass-and-play: everything lives on this screen, no room or phones.
+    const CONTROVERSIES = [
+      'Te expusieron por calentar café de especialidad en el microondas.',
+      'Se filtró que le pones piña a la pizza y además la mojas en café.',
+      'Te cacharon dando like a una foto de tu ex de 2014 a las 3 a.m.',
+      'Encontraron un video tuyo aplaudiendo cuando aterrizó el avión.',
+      'Se descubrió que llevas 6 años sin regresar un tupper prestado.',
+      'Te grabaron diciéndole “igualmente” al mesero que te dijo “buen provecho”.',
+      'Publicaste una reseña de una estrella a un restaurante porque te sirvieron muy rápido.',
+      'Se supo que le contaste el final de una serie a tu abuela.',
+      'Te descubrieron usando la contraseña del Wi-Fi del vecino desde hace 3 años.',
+      'Un exempleado reveló que respondes los correos con “ok.” con punto.',
+      'Te cacharon reciclando un regalo de cumpleaños… a la misma persona que te lo dio.',
+      'Se filtró un audio tuyo de 9 minutos que pudo ser un mensaje de texto.',
+      'Te vieron poniendo ketchup a unos tacos al pastor.',
+      'Se descubrió que pausas las películas para explicar lo que acaba de pasar.',
+      'Admitiste en un en vivo que nunca has visto a tu propio perro como “tu hijo”.',
+      'Te grabaron saludando a alguien que no te estaba saludando a ti.',
+      'Se supo que dejas en visto a tu mamá pero le contestas a la pizzería.',
+      'Encontraron fotos tuyas usando calcetines con sandalias en una boda.',
+      'Te cacharon fingiendo que hablabas por teléfono para no saludar a un conocido.',
+      'Revelaron que te comiste la comida etiquetada de alguien más en el refri de la oficina.',
+      'Se viralizó un video tuyo cantando mal el himno en un partido.',
+      'Te descubrieron pidiendo agua del grifo en un restaurante con estrella Michelin y quejándote.',
+      'Se supo que siempre dices “ya casi llego” cuando apenas te estás bañando.',
+      'Te cacharon reclamándole a un niño por ganarte en el Uno.'
+    ];
+    const PHRASES = [
+      'He estado reflexionando mucho.', 'Esto no es quién soy.', 'Me hago responsable.',
+      'Hola a todos, este video es diferente.', 'No voy a poner excusas, pero…', 'Estoy en un proceso de aprendizaje.',
+      'Mi intención nunca fue lastimar a nadie.', 'Me alejé de las redes un tiempo para sanar.', 'He hablado con las partes involucradas.',
+      'Esto es muy difícil para mí.', 'Prometo ser una mejor versión de mí.', 'No es lo que parece.',
+      'Mi equipo y yo hemos tomado acciones.', 'Gracias a los que me apoyaron incondicionalmente.', 'Fue un error de juicio.'
+    ];
+    const PREP_MS = 45000;
+    const pick = (arr, n) => [...arr].sort(() => Math.random() - 0.5).slice(0, n); // ponytail: biased shuffle, fine for party content
+
+    const view = $('#view');
+    let players = JSON.parse(localStorage.getItem('disculpa-players') || '[]');
+    let st = { phase: 'setup' }; // setup | spin | prep | live | verdict | result
+    let last = null;
+
+    const avatar = (name) => `<span class="avatar" style="--c:${PASTELS[players.indexOf(name) % PASTELS.length]}">${initial(name)}</span>`;
+    const head = () => `<div class="topbar">
+        <span class="brandmark">${icon('sparkle')} juegos six seven</span>
+        <span class="row">${st.phase === 'setup'
+          ? `<a href="/"><button class="outline quit">${icon('home')} Inicio</button></a>`
+          : `<button class="outline quit" data-act="setup">${icon('users')} Jugadores</button>`}</span>
+      </div>`;
+    const phrasesHTML = (interactive) => st.phrases.map((p, i) => `<button class="phrase" ${interactive ? `data-act="tick" data-i="${i}"` : 'disabled style="opacity:1"'} aria-pressed="${st.ticked.has(i)}">
+        <span class="box">${icon('check')}</span>${esc(p)}</button>`).join('');
+
+    function render() {
+      stopTimer();
+      const judges = players.filter((p) => p !== st.victim);
+      let html = head(), party = false;
+
+      if (st.phase === 'setup') {
+        html += `<div class="stack" style="gap:28px;max-width:760px">
+          <div>
+            <h1 class="title">Video de <span class="serif tint-lavender">disculpa</span></h1>
+            <p class="lede" style="margin-top:12px">La ruleta elige a quién expusieron. Tiene 45 segundos para preparar su disculpa de youtuber usando las frases obligatorias. Los demás son el internet: perdonan o cancelan.</p>
+          </div>
+          <form class="name-row" data-form="add">
+            <input name="n" placeholder="Nombre del jugador" maxlength="20" autocomplete="off" aria-label="Nombre del jugador" autofocus>
+            <button class="primary" type="submit">Agregar</button>
+          </form>
+          <div class="players">${players.map((p) => `<span class="player">${avatar(p)}${esc(p)}<button data-act="remove" data-name="${esc(p)}" aria-label="Quitar a ${esc(p)}">×</button></span>`).join('') || '<span class="muted">Agrega al menos 2 jugadores</span>'}</div>
+          <div><button class="big primary" data-act="spin" ${players.length < 2 ? 'disabled' : ''}>Girar la ruleta ${icon('arrow')}</button></div>
+        </div>`;
+      } else if (st.phase === 'spin') {
+        html += `<div class="wheel-layout">
+          ${wheelHTML({ challenges: players.map((label) => ({ label })) })}
+          <div class="stack" id="slot"><div class="card challenge waiting-card"><p class="waiting">Girando<span class="dots"></span></p></div></div>
+        </div>`;
+      } else if (st.phase === 'prep' || st.phase === 'live') {
+        const prep = st.phase === 'prep';
+        html += `<div class="stack" style="gap:24px;max-width:960px">
+          <p class="muted" style="letter-spacing:0.08em;text-transform:uppercase;font-size:0.85rem">Simulador de crisis de influencer · ${esc(st.victim)}</p>
+          <p class="controversy">${esc(st.controversy)}</p>
+          <div class="stack" style="gap:10px">
+            <p style="font-weight:600">Frases obligatorias ${prep ? '' : '<span class="muted" style="font-weight:400">· márquenlas cuando las diga</span>'}</p>
+            ${phrasesHTML(!prep)}
+          </div>
+          ${prep ? `<div><div class="timer-row"><span class="timer num"></span><span class="muted">segundos para preparar la disculpa</span></div>
+            <div class="bar-track"><div class="bar-fill"></div></div></div>
+            <div><button class="big primary" data-act="live">¡Grabando! ${icon('arrow')}</button></div>`
+          : `<div class="row"><button class="big primary" data-act="verdict">El internet decide ${icon('arrow')}</button><span class="muted">${judges.map(esc).join(', ')} juzgan</span></div>`}
+        </div>`;
+      } else if (st.phase === 'verdict') {
+        const done = judges.every((j) => st.votes[j]);
+        html += `<div class="stack" style="gap:20px;max-width:760px">
+          <h1 class="title">¿Perdonan a <span class="serif tint-lavender">${esc(st.victim)}?</span></h1>
+          ${judges.map((j) => `<div class="judge"><span class="name">${avatar(j)}${esc(j)}</span><span class="row" style="gap:8px">
+            <button class="outline forgive ${st.votes[j] === 'f' ? 'on' : ''}" data-act="vote" data-name="${esc(j)}" data-v="f" aria-pressed="${st.votes[j] === 'f'}">Perdonar</button>
+            <button class="outline cancel ${st.votes[j] === 'c' ? 'on' : ''}" data-act="vote" data-name="${esc(j)}" data-v="c" aria-pressed="${st.votes[j] === 'c'}">Cancelar</button>
+          </span></div>`).join('')}
+          <div><button class="big primary" data-act="result" ${done ? '' : 'disabled'}>Ver veredicto ${icon('arrow')}</button></div>
+        </div>`;
+      } else if (st.phase === 'result') {
+        const f = judges.filter((j) => st.votes[j] === 'f').length, c = judges.length - f;
+        const forgiven = party = f > c; // ponytail: a tie cancels, the internet is not kind
+        const missed = st.phrases.filter((_, i) => !st.ticked.has(i));
+        html += `<div class="stack reveal-in" style="gap:20px;max-width:900px">
+          <p class="who" style="font-size:clamp(1.6rem,3vw,2.4rem);font-weight:600">${esc(st.victim)} fue…</p>
+          <p class="verdict-word" style="color:var(--${forgiven ? 'pistachio' : 'rose'})">${forgiven ? 'Perdonado' : 'Cancelado'}</p>
+          <p class="lede"><span class="num">${f}</span> perdonaron · <span class="num">${c}</span> cancelaron</p>
+          ${missed.length ? `<p class="muted">Le faltó decir: ${missed.map((m) => `“${esc(m)}”`).join(' ')}</p>` : '<p class="muted">Dijo todas las frases obligatorias. Todo un profesional.</p>'}
+          <div class="row"><button class="big primary" data-act="spin">Siguiente escándalo ${icon('arrow')}</button></div>
+        </div>`;
+      }
+      view.innerHTML = html;
+
+      if (st.phase === 'prep') startTimer(Math.max(0, st.prepEnd - Date.now()), PREP_MS);
+      if (party) { burst(); sparkles(16); }
+    }
+
+    function spin() {
+      const pool = players.length > 2 ? players.filter((p) => p !== last) : players; // nobody apologizes twice in a row
+      const victim = pool[Math.floor(Math.random() * pool.length)];
+      last = victim;
+      st = { phase: 'spin', victim, controversy: pick(CONTROVERSIES, 1)[0], phrases: pick(PHRASES, 3), ticked: new Set(), votes: {} };
+      render();
+      const n = players.length, slice = 360 / n, i = players.indexOf(victim);
+      const wheel = $('.wheel');
+      requestAnimationFrame(() => requestAnimationFrame(() => { wheel.style.transform = `rotate(${360 * 6 + (360 - (i * slice + slice / 2))}deg)`; }));
+      setTimeout(() => {
+        if (st.phase !== 'spin' || st.victim !== victim) return;
+        $('#slot').innerHTML = `<div class="card pastel pistachio challenge reveal-in">
+          <p class="who"><span class="who-lead">Expusieron a</span> <span class="num">${esc(victim)}</span></p>
+          <p class="what">Prepara tu video de disculpa. El resto: ustedes son el internet.</p>
+          <div><button class="big" data-act="prep">Ver el escándalo ${icon('arrow')}</button></div>
+        </div>`;
+        burst(); sparkles(16);
+      }, 5200);
+    }
+
+    view.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = e.target.n, name = input.value.trim();
+      if (name && !players.includes(name)) {
+        players.push(name);
+        localStorage.setItem('disculpa-players', JSON.stringify(players));
+      }
+      render();
+      $('input[name="n"]')?.focus();
+    });
+
+    view.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const act = b.dataset.act;
+      if (act === 'remove') {
+        players = players.filter((p) => p !== b.dataset.name);
+        localStorage.setItem('disculpa-players', JSON.stringify(players));
+      } else if (act === 'spin') return spin();
+      else if (act === 'setup') st = { phase: 'setup' };
+      else if (act === 'prep') Object.assign(st, { phase: 'prep', prepEnd: Date.now() + PREP_MS });
+      else if (act === 'tick') st.ticked.has(+b.dataset.i) ? st.ticked.delete(+b.dataset.i) : st.ticked.add(+b.dataset.i);
+      else if (act === 'vote') st.votes[b.dataset.name] = b.dataset.v;
+      else st.phase = act; // live, verdict, result
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
