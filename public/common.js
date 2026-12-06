@@ -84,7 +84,7 @@ const levelOf = (s) => s.intensities.find((l) => l.id === s.intensity);
 const levelPill = (s) => `<span class="pill level lvl-${s.intensity}">${esc(levelOf(s).label)}</span>`;
 const quitHTML = (s) => s.phase === 'podium' ? '' : s.phase === 'lobby'
   ? `<button class="outline quit" data-act="close">${icon('home')} Inicio</button>`
-  : `<button class="outline quit" data-act="lobby">${icon('again')} Volver al lobby</button><button class="outline quit" data-act="close">${icon('home')} Salir</button>`;
+  : `<button class="outline quit" data-act="lobby">${icon('again')} Volver al lobby</button><button class="outline quit" data-act="hub">${icon('users')} Cambiar de juego</button><button class="outline quit" data-act="close">${icon('home')} Salir</button>`;
 const topbar = (s, extra = '') => `<div class="topbar">
     <span class="brandmark">${icon('sparkle')} juegos six seven</span>
     <span class="row">${extra}${quitHTML(s)}${s.questionNumber ? `${s.settings.includes('intensity') ? levelPill(s) : ''}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
@@ -92,7 +92,7 @@ const topbar = (s, extra = '') => `<div class="topbar">
         ? (s.answer ? `<span class="pill">${s.game === 'opinion' ? 'Opinión' : 'Respuesta'} <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
         : s.game === 'redflag' ? (s.date ? `<span class="pill">Cita <span class="num">${s.date.index}/${s.date.total}</span></span>` : '')
         : s.game === 'sketch' ? (s.sketch ? `<span class="pill">Retrato <span class="num">${s.sketch.index}/${s.sketch.total}</span></span>` : '')
-        : ['excuse', 'worst', 'impostor'].includes(s.game) ? ''
+        : ['excuse', 'worst', 'impostor', 'apology'].includes(s.game) ? ''
         : s.game === 'duel'
         ? (s.matchup ? `<span class="pill">Duelo <span class="num">${s.matchup.index}/${s.matchup.total}</span></span>` : '')
         : `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>`}` : ''}</span>
@@ -182,10 +182,21 @@ const medal = (place) => {
 </svg>`;
 };
 
+// Video de disculpa: mandatory phrases (tick = said out loud) and the judges' ballot.
+const phrasesHTML = (s, tick) => `<div class="stack" style="gap:10px">${s.phrases.map((p, i) =>
+  `<button class="phrase" ${tick ? `data-act="tick" data-i="${i}"` : 'disabled style="opacity:1"'} aria-pressed="${s.ticked.includes(i)}"><span class="box">${icon('check')}</span>${esc(p)}</button>`).join('')}</div>`;
+const apologyResultHTML = (s) => {
+  const r = s.result;
+  return `<p class="who" style="font-size:clamp(1.6rem,3vw,2.4rem);font-weight:600">${esc(s.victimName)} fue…</p>
+    <p class="verdict-word" style="color:var(--${r.forgiven ? 'pistachio' : 'rose'})">${r.forgiven ? 'Perdonado' : 'Cancelado'}</p>
+    <p class="lede"><span class="num">${r.forgive}</span> perdonaron · <span class="num">${r.cancel}</span> cancelaron · <span class="num">+${r.points}</span> puntos</p>
+    <p class="muted">${r.missed.length ? `Le faltó decir: ${r.missed.map((m) => `“${esc(m)}”`).join(' ')}` : 'Dijo todas las frases obligatorias. Todo un profesional.'}</p>`;
+};
+
 function podiumHTML(s) {
   const [a, b, c, ...rest] = s.podium;
   const plural = (n) => `${s.game === 'probable' ? 'voto' : 'punto'}${n === 1 ? '' : 's'}`;
-  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>', impostor: 'tiene <span class="serif tint-lavender">el mejor olfato!</span>', opinion: 'tiene <span class="serif tint-lavender">las opiniones más polémicas!</span>', redflag: 'es <span class="serif tint-lavender">el mejor partido!</span>', sketch: 'es <span class="serif tint-lavender">el mejor retratista!</span>' };
+  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>', impostor: 'tiene <span class="serif tint-lavender">el mejor olfato!</span>', opinion: 'tiene <span class="serif tint-lavender">las opiniones más polémicas!</span>', redflag: 'es <span class="serif tint-lavender">el mejor partido!</span>', sketch: 'es <span class="serif tint-lavender">el mejor retratista!</span>', apology: 'es <span class="serif tint-lavender">el rey de las disculpas!</span>' };
   const step = (p, cls, place) => p ? `<div class="step ${cls}">
       ${medal(place)}
       <div><div class="pname">${esc(p.name)}</div></div>

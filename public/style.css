@@ -384,3 +384,13 @@ button.ballot-card:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Video de disculpa */
+.phrase { display: flex; align-items: center; gap: 14px; width: 100%; justify-content: flex-start; text-align: left; background: var(--card-2); color: var(--text); font-family: var(--serif); font-weight: 400; font-size: clamp(1.2rem, 2.4vw, 1.7rem); border-radius: 20px; padding: 16px 20px; }
+.phrase:hover { background: var(--card-2); }
+.phrase .box { width: 28px; height: 28px; flex: none; border-radius: 8px; border: 2px solid var(--muted); display: grid; place-items: center; color: var(--ink); }
+.phrase[aria-pressed="true"] .box { background: var(--pistachio); border-color: var(--pistachio); }
+.phrase .box .icon { display: none; width: 20px; height: 20px; }
+.phrase[aria-pressed="true"] .box .icon { display: block; }
+.controversy { font-family: var(--serif); font-weight: 300; font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--peach); text-wrap: balance; }
+.verdict-word { font-size: clamp(4rem, 12vw, 9rem); line-height: 0.95; letter-spacing: -0.04em; font-weight: 600; }

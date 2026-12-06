@@ -12,9 +12,10 @@ const { ExcuseRoom, WorstRoom } = require('./ballot');
 const { ImpostorRoom } = require('./impostor');
 const { RedFlagRoom } = require('./redflag');
 const { SketchRoom } = require('./sketch');
+const { ApologyRoom } = require('./apology');
 const GAMES = {
   probable: Room, census: CensusRoom, duel: DuelRoom, excuse: ExcuseRoom, worst: WorstRoom,
-  impostor: ImpostorRoom, opinion: OpinionRoom, redflag: RedFlagRoom, sketch: SketchRoom
+  impostor: ImpostorRoom, opinion: OpinionRoom, redflag: RedFlagRoom, sketch: SketchRoom, apology: ApologyRoom
 };
 
 const PORT = process.env.PORT || 3000;
@@ -126,6 +127,7 @@ const handlers = {
   answer(ws, { text }) { ws.entry?.room.answer?.(ws.playerId, text); },
   guess(ws, { target }) { ws.entry?.room.guess?.(ws.playerId, target); },
   agree(ws, { value }) { ws.entry?.room.agree?.(ws.playerId, value); },
+  tick(ws, { i }) { ws.entry?.room.tick?.(i); },
   pass(ws) { ws.entry?.room.pass?.(ws.playerId); },
   next(ws) {
     if (ws.isHost) ws.entry?.room.advance();

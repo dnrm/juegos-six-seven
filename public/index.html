@@ -147,11 +147,11 @@
           </div>
           <div class="stack" style="gap:8px">
             <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Video de disculpa</h2>
-            <p class="muted">La ruleta elige a quién expusieron. Da su disculpa de youtuber con frases obligatorias y el resto decide si lo perdona o lo cancela. Sin celulares: solo escriban sus nombres.</p>
+            <p class="muted">La ruleta elige a quién expusieron. Da su disculpa de youtuber con frases obligatorias y el resto decide si lo perdona o lo cancela. Todos votan desde su celular.</p>
           </div>
           <div class="row" style="justify-content:space-between">
-            <span class="row" style="gap:8px"><span class="pill">2+ jugadores</span><span class="pill">Una sola pantalla</span></span>
-            <a href="/disculpa.html"><button class="primary">Jugar <span data-icon="arrow"></span></button></a>
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="apology">Crear sala <span data-icon="arrow"></span></button>
           </div>
         </article>
       </div>
@@ -207,21 +207,22 @@
       const b = e.target.closest('[data-act]');
       if (!b) return;
       const act = b.dataset.act;
-      if ((act === 'lobby' || act === 'close') && view.querySelector('.quit[data-act="lobby"]') && !confirm('¿Terminar la partida?')) return;
+      if ((act === 'lobby' || act === 'close' || act === 'hub') && view.querySelector('.quit[data-act="lobby"]') && !confirm('¿Terminar la partida?')) return;
       if (act === 'create' && session) { inHub = false; roomBar.classList.add('hidden'); api.send({ t: 'switch', game: b.dataset.game }); }
       else if (act === 'create') api.send({ t: 'host', game: b.dataset.game });
-      else if (act === 'hub') peekHub();
+      else if (act === 'hub') { if (view.querySelector('.quit[data-act="lobby"]')) api.send({ t: 'lobby' }); peekHub(); } // stop the game, keep everyone in the room
       else if (act === 'source') api.send({ t: 'source', source: b.dataset.id });
       else if (act === 'intensity') api.send({ t: 'intensity', intensity: b.dataset.id });
       else if (act === 'rounds') api.send({ t: 'rounds', rounds: Number(b.dataset.n) });
       else if (act === 'close') api.send({ t: 'close' });
+      else if (act === 'tick') api.send({ t: 'tick', i: Number(b.dataset.i) });
       else api.send({ t: act }); // start, next, again
     });
 
     const ROUND_HINTS = {
       probable: 'rondas de 3 preguntas', census: 'rondas, una pregunta cada una', duel: 'rondas, dos frases por jugador',
       excuse: 'rondas, una situación cada una', worst: 'rondas, una situación cada una', impostor: 'rondas, una palabra secreta cada una',
-      opinion: 'rondas, una opinión por jugador', redflag: 'rondas, un perfil por jugador', sketch: 'rondas, un retrato por jugador'
+      opinion: 'rondas, una opinión por jugador', redflag: 'rondas, un perfil por jugador', sketch: 'rondas, un retrato por jugador', apology: 'rondas, un escándalo cada una'
     };
 
     function render(s) {
@@ -528,6 +529,55 @@
             </div>
           </div>`, { nexts: nextsText(s) });
         if (fresh) spinWheel(s, '#challenge');
+      } else if (s.phase === 'spin') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="wheel-layout">
+            ${wheelHTML(s)}
+            <div class="stack" style="gap:20px">
+              <h1 class="title">Ruleta <span class="serif tint-lavender">de disculpas</span></h1>
+              <p class="muted">La ruleta elige a quién expusieron. Los demás son el internet.</p>
+              <div id="challenge">${challengePending(s)}</div>
+            </div>
+          </div>`);
+        if (fresh) spinWheel(s, '#challenge');
+      } else if (s.phase === 'prep' || s.phase === 'live') {
+        const prep = s.phase === 'prep';
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="stack" style="gap:24px;max-width:960px">
+            <p class="muted" style="letter-spacing:0.08em;text-transform:uppercase;font-size:0.85rem">Simulador de crisis de influencer · ${esc(s.victimName)}</p>
+            <p class="controversy">${esc(s.question)}</p>
+            <div class="stack" style="gap:10px">
+              <p style="font-weight:600">Frases obligatorias ${prep ? '' : '<span class="muted" style="font-weight:400">· se marcan cuando las diga</span>'}</p>
+              <div data-part="phrases"></div>
+            </div>
+            ${prep ? `<div><div class="timer-row"><span class="timer num"></span><span class="muted">segundos para preparar la disculpa</span></div>
+              <div class="bar-track"><div class="bar-fill"></div></div></div>
+              <div><button class="big primary" data-act="next">¡Grabando! ${icon('arrow')}</button></div>`
+            : `<div><button class="big primary" data-act="next">El internet decide ${icon('arrow')}</button></div>`}
+          </div>`, { phrases: phrasesHTML(s, !prep) });
+        if (fresh && prep) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'judge') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="title">¿Perdonan a <span class="serif tint-lavender">${esc(s.victimName)}?</span></h1>
+          <p class="lede" style="margin-top:12px">Voten desde su celular: perdonar o cancelar.</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="count"></span>
+          </div>`, {
+          players: playersHTML(s, s.voted),
+          count: `<span class="num">${s.voted.length}/${s.judges.length}</span> votaron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'result') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="stack reveal-in" style="gap:20px;max-width:900px">${apologyResultHTML(s)}${next}</div>`, { nexts: nextsText(s) });
+        if (fresh && s.result.forgiven) { burst(); sparkles(16); }
       } else if (s.phase === 'podium') {
         const fresh = renderView(view, key, `
           ${topbar(s, roomPill)}

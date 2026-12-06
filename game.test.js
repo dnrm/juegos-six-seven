@@ -396,3 +396,36 @@ test('sketch: draw an assigned friend, guess the subject, artist scores per corr
   assert.strictEqual(room.totals.get(artist), 100); // 2 correct × 50
   assert.strictEqual(room.reveal.subjectId, subject);
 });
+
+const { ApologyRoom } = require('./apology');
+
+test('apology: wheel, phrases, judges vote on phones, tie cancels, victim scores', () => {
+  const room = new ApologyRoom('9996');
+  room.rounds = 2;
+  const ids = ['Ana', 'Beto', 'Caro', 'Dani'].map((n) => room.join(n).player.id);
+  room.start();
+  assert.strictEqual(room.phase, 'spin');
+  assert.strictEqual(room.snapshot(ids[0]).question, null); // scandal hidden until the wheel stops
+  const v = room.victimId, judges = ids.filter((id) => id !== v);
+  room.startPrep();
+  assert.strictEqual(room.snapshot(v).phrases.length, 3);
+  room.advance(); // host: recording
+  room.tick(0); room.tick(1);
+  room.advance(); // host: internet decides
+  assert.strictEqual(room.phase, 'judge');
+  room.vote(v, 'f'); // victim can't vote
+  assert.strictEqual(room.votes.size, 0);
+  room.vote(judges[0], 'f'); room.vote(judges[1], 'c'); room.vote(judges[2], 'x');
+  assert.strictEqual(room.phase, 'judge');
+  room.vote(judges[2], 'f');
+  assert.strictEqual(room.phase, 'result');
+  assert.strictEqual(room.result.forgiven, true);
+  assert.strictEqual(room.totals.get(v), 2 * 100 + 2 * 50);
+  room.advance();
+  assert.notStrictEqual(room.victimId, v); // nobody twice in a row
+  room.startPrep(); room.advance(); room.advance();
+  room.endJudge(); // nobody voted: tie cancels
+  assert.strictEqual(room.result.forgiven, false);
+  room.advance();
+  assert.strictEqual(room.phase, 'podium');
+});

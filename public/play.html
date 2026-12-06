@@ -86,6 +86,7 @@
       if (b.dataset.act === 'vote') api.send({ t: 'vote', target: b.dataset.id });
       if (b.dataset.act === 'leave' && confirm('¿Salir de la sala?')) { api.send({ t: 'leave' }); showJoin('Saliste de la sala. Escribe un código para entrar a otra.'); }
       if (b.dataset.act === 'next') api.send({ t: 'next' });
+      if (b.dataset.act === 'tick') api.send({ t: 'tick', i: Number(b.dataset.i) });
       if (b.dataset.act === 'guess') api.send({ t: 'guess', target: b.dataset.id });
       if (b.dataset.act === 'pick') api.send({ t: 'vote', target: Number(b.dataset.side) });
       if (b.dataset.act === 'pass') api.send({ t: 'pass' });
@@ -452,6 +453,46 @@
           <div id="challenge" style="margin:24px 0 16px">${challengePending(s)}</div>
           <div data-part="next"></div>`, { next: next() });
         if (fresh) spinWheel(s, '#challenge');
+      } else if (s.phase === 'spin') {
+        const mine = s.victimId === me;
+        const fresh = renderView(view, key, `${bar}
+          <h1 class="title" style="margin-bottom:20px">${mine ? `¡Te expusieron <span class="serif tint-lavender">a ti!</span>` : `Ruleta <span class="serif tint-lavender">de disculpas</span>`}</h1>
+          ${wheelHTML(s)}
+          <div id="challenge" style="margin:24px 0 16px">${challengePending(s)}</div>`);
+        if (fresh) spinWheel(s, '#challenge');
+      } else if (s.phase === 'prep' || s.phase === 'live') {
+        const mine = s.victimId === me, prep = s.phase === 'prep';
+        const fresh = renderView(view, key, `${bar}
+          <h1 class="title" style="font-size:1.6rem">${mine ? (prep ? 'Prepara tu <span class="serif tint-lavender">disculpa</span>' : 'Di tu <span class="serif tint-lavender">disculpa</span>') : `${esc(s.victimName)} <span class="serif tint-lavender">se disculpa</span>`}</h1>
+          <p class="controversy" style="margin:16px 0">${esc(s.question)}</p>
+          <p style="font-weight:600;margin-bottom:10px">Frases obligatorias${!prep && !mine ? ' <span class="muted" style="font-weight:400">· márcalas cuando las diga</span>' : ''}</p>
+          <div data-part="phrases"></div>
+          ${prep ? '<div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div><div class="bar-track"><div class="bar-fill"></div></div>'
+            : `<p class="waiting" style="margin-top:20px">${mine ? 'Los demás marcan tus frases' : 'Pronto votarás'}<span class="dots"></span></p>`}`,
+          { phrases: phrasesHTML(s, !prep && !mine) });
+        if (fresh && prep) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'judge') {
+        const mine = s.victimId === me;
+        const fresh = renderView(view, key, `${bar}
+          <h1 class="title">¿Perdonan a <span class="serif tint-lavender">${esc(s.victimName)}?</span></h1>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div data-part="ballot"></div>`, {
+          ballot: mine
+            ? `<p class="waiting" style="margin-top:20px">El internet decide<span class="dots"></span> ${s.voted.length}/${s.judges.length}</p>`
+            : s.myVote
+              ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2>
+                  <p class="muted">${s.myVote === 'f' ? 'Perdonar' : 'Cancelar'} · ${s.voted.length} de ${s.judges.length} votaron</p></div>`
+              : `<div class="swipe" style="margin-top:24px">
+                  <button class="big primary" data-act="vote" data-id="f">Perdonar</button>
+                  <button class="big outline" data-act="vote" data-id="c">Cancelar</button></div>`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'result') {
+        const fresh = renderView(view, key, `${bar}
+          <div class="stack reveal-in" style="gap:16px">${apologyResultHTML(s)}</div>
+          <div data-part="next" style="margin-top:20px"></div>`, { next: next() });
+        if (fresh && s.result.forgiven) { burst({ particleCount: 60, origin: { y: 0.3 } }); }
       } else if (s.phase === 'podium') {
         const place = s.podium.findIndex((p) => p.id === me);
         const fresh = renderView(view, key, `${bar}${podiumHTML(s)}

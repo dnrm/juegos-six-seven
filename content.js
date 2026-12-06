@@ -356,6 +356,41 @@ const DATING_THEMES = {
   picante: ['alguien que acaba de salir de la cárcel', 'tu crush de la secundaria', 'un sugar daddy', 'alguien recién divorciado', 'un stripper retirado', 'un líder de secta', 'alguien casado que "ya se va a separar"', 'tu versión de dentro de 20 años', 'el ex que nunca superaste', 'alguien que conociste a las 3 a.m.', 'un ex de alguien en esta sala', 'alguien que vive con su mamá a los 40']
 };
 
+// Video de disculpa: the scandal, and the phrases the apology must include.
+const CONTROVERSIES = [
+    'Te expusieron por calentar café de especialidad en el microondas.',
+    'Se filtró que le pones piña a la pizza y además la mojas en café.',
+    'Te cacharon dando like a una foto de tu ex de 2014 a las 3 a.m.',
+    'Encontraron un video tuyo aplaudiendo cuando aterrizó el avión.',
+    'Se descubrió que llevas 6 años sin regresar un tupper prestado.',
+    'Te grabaron diciéndole “igualmente” al mesero que te dijo “buen provecho”.',
+    'Publicaste una reseña de una estrella a un restaurante porque te sirvieron muy rápido.',
+    'Se supo que le contaste el final de una serie a tu abuela.',
+    'Te descubrieron usando la contraseña del Wi-Fi del vecino desde hace 3 años.',
+    'Un exempleado reveló que respondes los correos con “ok.” con punto.',
+    'Te cacharon reciclando un regalo de cumpleaños… a la misma persona que te lo dio.',
+    'Se filtró un audio tuyo de 9 minutos que pudo ser un mensaje de texto.',
+    'Te vieron poniendo ketchup a unos tacos al pastor.',
+    'Se descubrió que pausas las películas para explicar lo que acaba de pasar.',
+    'Admitiste en un en vivo que nunca has visto a tu propio perro como “tu hijo”.',
+    'Te grabaron saludando a alguien que no te estaba saludando a ti.',
+    'Se supo que dejas en visto a tu mamá pero le contestas a la pizzería.',
+    'Encontraron fotos tuyas usando calcetines con sandalias en una boda.',
+    'Te cacharon fingiendo que hablabas por teléfono para no saludar a un conocido.',
+    'Revelaron que te comiste la comida etiquetada de alguien más en el refri de la oficina.',
+    'Se viralizó un video tuyo cantando mal el himno en un partido.',
+    'Te descubrieron pidiendo agua del grifo en un restaurante con estrella Michelin y quejándote.',
+    'Se supo que siempre dices “ya casi llego” cuando apenas te estás bañando.',
+    'Te cacharon reclamándole a un niño por ganarte en el Uno.'
+];
+const APOLOGY_PHRASES = [
+    'He estado reflexionando mucho.', 'Esto no es quién soy.', 'Me hago responsable.',
+    'Hola a todos, este video es diferente.', 'No voy a poner excusas, pero…', 'Estoy en un proceso de aprendizaje.',
+    'Mi intención nunca fue lastimar a nadie.', 'Me alejé de las redes un tiempo para sanar.', 'He hablado con las partes involucradas.',
+    'Esto es muy difícil para mí.', 'Prometo ser una mejor versión de mí.', 'No es lo que parece.',
+    'Mi equipo y yo hemos tomado acciones.', 'Gracias a los que me apoyaron incondicionalmente.', 'Fue un error de juicio.'
+];
+
 const INTENSITIES = [
   { id: 'suave', label: 'Suave', hint: 'Preguntas tiernas, para cualquier grupo' },
   { id: 'medio', label: 'Medio', hint: 'Chistosas, un poquito comprometedoras' },
@@ -374,4 +409,4 @@ const CHALLENGES = [
   { label: 'Galería', text: 'Enseña la última foto de tu galería' }
 ];
 
-module.exports = { QUESTIONS, CENSUS_QUESTIONS, DUEL_PROMPTS, EXCUSES, WORST_CHATS, WORD_PAIRS, OPINION_TOPICS, DATING_THEMES, INTENSITIES, CHALLENGES };
+module.exports = { QUESTIONS, CENSUS_QUESTIONS, DUEL_PROMPTS, EXCUSES, WORST_CHATS, WORD_PAIRS, OPINION_TOPICS, DATING_THEMES, INTENSITIES, CHALLENGES, CONTROVERSIES, APOLOGY_PHRASES };
