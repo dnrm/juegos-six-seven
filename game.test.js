@@ -200,3 +200,20 @@ test('ai: cleans model output into each game shape', () => {
   );
   assert.deepStrictEqual(clean('census', 'nope'), []);
 });
+
+test('toLobby resets a running game; leave drops a player', () => {
+  const { room, ids } = setup();
+  room.start();
+  room.vote(ids[0], ids[1]);
+  room.toLobby();
+  assert.strictEqual(room.phase, 'lobby');
+  assert.strictEqual(room.players.size, 4, 'players kept');
+  assert.strictEqual(room.votes.size, 0);
+  room.leave(ids[3]);
+  assert.strictEqual(room.players.size, 3, 'lobby leave removes the player');
+  room.start();
+  room.leave(ids[2]);
+  assert.strictEqual(room.players.size, 3, 'mid-game leave only disconnects');
+  assert.strictEqual(room.players.get(ids[2]).connected, false);
+  room.close();
+});

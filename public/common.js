@@ -81,9 +81,12 @@ const stopTimer = () => clearInterval(timerInt);
 const questionHTML = (s) => `<h1 class="q-title">¿Quién es más probable <span class="serif">que ${esc(s.question)}?</span></h1>`;
 const levelOf = (s) => s.intensities.find((l) => l.id === s.intensity);
 const levelPill = (s) => `<span class="pill level lvl-${s.intensity}">${esc(levelOf(s).label)}</span>`;
+const quitHTML = (s) => s.phase === 'podium' ? '' : s.phase === 'lobby'
+  ? `<button class="outline quit" data-act="close">${icon('home')} Inicio</button>`
+  : `<button class="outline quit" data-act="lobby">${icon('again')} Volver al lobby</button><button class="outline quit" data-act="close">${icon('home')} Salir</button>`;
 const topbar = (s, extra = '') => `<div class="topbar">
     <span class="brandmark">${icon('sparkle')} juegos six seven</span>
-    <span class="row">${extra}${s.questionNumber ? `${levelPill(s)}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
+    <span class="row">${extra}${quitHTML(s)}${s.questionNumber ? `${levelPill(s)}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
       ${s.game === 'census'
         ? (s.answer ? `<span class="pill">Respuesta <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
         : `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>`}` : ''}</span>
@@ -97,7 +100,7 @@ const sourceHTML = (s) => [['clasicas', 'Clásicas'], ['ia', `${icon('sparkle')}
 const sourceHint = (s) => !s.aiAvailable ? 'Agrega OPENAI_API_KEY en .env para usar IA'
   : s.source === 'ia' ? 'Preguntas nuevas cada partida, generadas con IA' : 'Preguntas escritas por nosotros';
 const generatingHTML = () => `<h1 class="title" style="margin-top:6vh">Generando <span class="serif tint-lavender">preguntas con IA</span></h1>
-  <p class="waiting" style="margin-top:20px">${icon('sparkle')} Un momento<span class="dots"></span></p>`;
+  <p class="waiting" style="margin-top:20px">${icon('sparkle')} <span class="phrase"></span><span class="dots"></span></p>`;
 
 const playersHTML = (s, done = []) => s.players.map((p) =>
   `<span class="player ${p.connected ? '' : 'off'} ${done.includes(p.id) ? 'done' : ''}">

@@ -72,6 +72,20 @@ class BaseRoom {
     this.changed();
   }
 
+  // Host bails out: back to the lobby with the same players and settings.
+  toLobby() {
+    this.error = null;
+    this.reset();
+    this.changed();
+  }
+
+  // Player quits. Mid-game they stay as a disconnected entry (scores/tallies reference them).
+  leave(playerId) {
+    if (this.phase !== 'lobby') return this.disconnect(playerId);
+    this.players.delete(playerId);
+    this.changed();
+  }
+
   setIntensity(id) {
     if (this.phase === 'lobby' && INTENSITIES.some((l) => l.id === id)) this.intensity = id;
     this.changed();

@@ -113,6 +113,15 @@ const handlers = {
   intensity(ws, { intensity }) { if (ws.isHost) ws.entry?.room.setIntensity(intensity); },
   start(ws) { if (ws.isHost) ws.entry?.room.start(); },
   again(ws) { if (ws.isHost) ws.entry?.room.playAgain(); },
+  lobby(ws) { if (ws.isHost) ws.entry?.room.toLobby(); },
+  leave(ws) {
+    const { entry, playerId } = ws;
+    if (ws.isHost || !entry || !playerId) return;
+    entry.sockets.delete(ws);
+    ws.entry = null;
+    ws.playerId = null;
+    entry.room.leave(playerId);
+  },
   close(ws) { if (ws.isHost && ws.entry) closeRoom(ws.entry); }
 };
 

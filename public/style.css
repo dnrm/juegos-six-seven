@@ -59,6 +59,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- top bar ---------- */
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: clamp(20px, 4vw, 40px); }
+.topbar .quit { min-height: 40px; padding: 6px 14px; font-size: 0.9rem; }
 .brandmark { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: -0.01em; }
 .brandmark .icon { color: var(--lavender); }
 .pill {
@@ -289,6 +290,8 @@ body.party::before {
 
 .waiting { color: var(--muted); }
 .waiting .dots::after { content: ""; animation: dots 1.5s steps(4) infinite; }
+.waiting .phrase::before { content: "Un momento"; animation: phrases 15s steps(1) 2.5s infinite; }
+@keyframes phrases { 0% { content: "Valiendo cola"; } 20% { content: "Generando preguntas frikis"; } 40% { content: "Consultando al oráculo"; } 60% { content: "Afilando los dilemas"; } 80% { content: "Calentando las neuronas"; } }
 @keyframes dots { 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 
 /* host screen: scale everything up with the TV */

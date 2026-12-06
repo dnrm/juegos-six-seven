@@ -84,6 +84,7 @@
       const b = e.target.closest('[data-act]');
       if (!b) return;
       const act = b.dataset.act;
+      if ((act === 'lobby' || act === 'close') && view.querySelector('.quit[data-act="lobby"]') && !confirm('¿Terminar la partida?')) return;
       if (act === 'create') api.send({ t: 'host', game: b.dataset.game });
       else if (act === 'source') api.send({ t: 'source', source: b.dataset.id });
       else if (act === 'intensity') api.send({ t: 'intensity', intensity: b.dataset.id });
