@@ -206,6 +206,47 @@
           <h2 class="title result-line ${won ? 'win' : ''}">${result}</h2>
           <div data-part="next"></div>`, { next: next() });
         if (fresh && won) setTimeout(() => $('.duel') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
+      } else if (s.phase === 'pitch') {
+        const fresh = renderView(view, key, `${bar}
+          ${scenarioHTML(s)}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          ${s.myAnswer
+            ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Respuesta <span class="serif" style="display:inline">enviada</span></h2>
+                <p class="muted">“${esc(s.myAnswer)}”</p><p class="muted" data-part="count"></p></div>`
+            : `<form class="card join-card" autocomplete="off">
+                <label for="answer-text">${s.game === 'worst' ? 'Tu peor respuesta posible' : `Tu excusa (gana la ${esc(s.criterion)})`}</label>
+                <input id="answer-text" maxlength="120" placeholder="${s.game === 'worst' ? 'Lo peor que podrías contestar' : 'Es que…'}" required enterkeyhint="send">
+                <button class="big primary block">Enviar ${icon('arrow')}</button>
+              </form><p class="muted" style="margin-top:12px" data-part="count"></p>`}`,
+          { count: `${s.answered.length} de ${online} ya escribieron` });
+        if (fresh) { startTimer(s.remainingMs, s.durationMs); $('#answer-text')?.focus(); }
+      } else if (s.phase === 'ballot') {
+        const canVote = s.entries.some((e) => !e.mine);
+        const fresh = renderView(view, key, `${bar}
+          <div class="q-small">${scenarioHTML(s)}</div>
+          <div class="bar-track" style="margin-top:16px"><div class="bar-fill"></div></div>
+          <div data-part="vote"></div>`, {
+          vote: !canVote
+            ? `<div class="sent"><span class="tick">${icon('sparkle')}</span><h2 class="title" style="font-size:1.8rem">Solo está <span class="serif" style="display:inline">la tuya</span></h2>
+                <p class="muted">Espera a que los demás voten.</p></div>`
+            : s.myVote !== null
+              ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2>
+                  <p class="muted">${s.voted.length} de ${s.voters} ya votaron</p></div>`
+              : `<p class="muted" style="margin-top:20px">Toca ${ballotAsk(s)}</p>${ballotHTML(s, { pick: true })}`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'tally') {
+        const mine = s.entries.find((e) => e.mine);
+        const result = mine
+          ? (mine.top ? `¡La tuya ganó! <span class="num">+${mine.points}</span>` : `<span class="num">+${mine.points}</span> puntos`)
+          : 'No escribiste esta vez';
+        const fresh = renderView(view, key, `${bar}
+          <div class="q-small">${scenarioHTML(s)}</div>
+          ${ballotHTML(s)}
+          <h2 class="title result-line ${mine?.top ? 'win' : ''}">${result}</h2>
+          <div data-part="next"></div>`, { next: next() });
+        if (fresh && mine?.top) setTimeout(() => $('.ballot') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
       } else if (s.phase === 'question') {
         const fresh = renderView(view, key, `${bar}
           ${questionHTML(s)}

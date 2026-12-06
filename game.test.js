@@ -254,3 +254,35 @@ test('duel: two answers each, head-to-head votes, share + sweep scoring', () => 
   }
   assert.strictEqual(room.phase, 'podium');
 });
+
+const { ExcuseRoom, WorstRoom } = require('./ballot');
+
+test('excuse/worst: one answer each, one ballot, 100 per vote, criterion rotates', () => {
+  const room = new ExcuseRoom('9998');
+  room.rounds = 3;
+  const ids = ['Ana', 'Beto', 'Caro'].map((n) => room.join(n).player.id);
+  room.start();
+  assert.strictEqual(room.phase, 'pitch');
+  assert.strictEqual(room.snapshot(ids[0]).criterion, 'más creativa');
+  ids.forEach((id) => room.answer(id, `excusa ${id}`));
+  assert.strictEqual(room.phase, 'ballot');
+  const snap = room.snapshot(ids[0]);
+  assert.strictEqual(snap.entries.length, 3);
+  assert.strictEqual(JSON.stringify(snap.entries).includes("authorId"), false); // authors hidden mid-vote
+  const own = room.entries.findIndex((e) => e.authorId === ids[0]);
+  room.vote(ids[0], own); // can't vote for yourself
+  assert.strictEqual(room.votes.size, 0);
+  const target = room.entries.findIndex((e) => e.authorId === ids[2]);
+  room.vote(ids[0], target);
+  room.vote(ids[1], target);
+  room.vote(ids[2], room.entries.findIndex((e) => e.authorId === ids[0]));
+  assert.strictEqual(room.phase, 'tally');
+  assert.strictEqual(room.totals.get(ids[2]), 200);
+  assert.strictEqual(room.snapshot(ids[2]).entries.find((e) => e.mine).top, true);
+  room.advance();
+  assert.strictEqual(room.snapshot(ids[0]).criterion, 'más chistosa');
+  room.endPitch(); // nobody wrote: round skipped
+  room.endPitch();
+  assert.strictEqual(room.phase, 'podium');
+  assert.strictEqual(new WorstRoom('1').bank.medio[0].includes(':'), true);
+});

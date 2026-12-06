@@ -8,7 +8,8 @@ const { WebSocketServer } = require('ws');
 const { Room } = require('./game');
 const { CensusRoom } = require('./census');
 const { DuelRoom } = require('./duel');
-const GAMES = { probable: Room, census: CensusRoom, duel: DuelRoom };
+const { ExcuseRoom, WorstRoom } = require('./ballot');
+const GAMES = { probable: Room, census: CensusRoom, duel: DuelRoom, excuse: ExcuseRoom, worst: WorstRoom };
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');

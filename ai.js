@@ -6,7 +6,9 @@ const MODEL = process.env.OPENAI_MODEL || 'gpt-5-mini';
 const PROMPTS = {
   probable: (n) => `Escribe ${n} frases para el juego de fiesta "¿Quién es más probable?". Cada frase completa "¿Quién es más probable que ___?": empieza con un verbo en subjuntivo y en minúscula, sin "que" al inicio, sin signos de interrogación, máximo 14 palabras. Ejemplos: "se quede dormido en su propia fiesta", "mande un mensaje al grupo equivocado".`,
   census: (n) => `Escribe ${n} preguntas abiertas para el juego de fiesta "Censo de amigos": cada jugador responde en secreto desde su celular y luego los demás adivinan quién escribió cada respuesta. Preguntas personales que provoquen respuestas distintas, chistosas o reveladoras, que se contesten en una frase corta. Ejemplos: "¿Qué es lo más tonto en lo que has gastado dinero?", "¿Cuál fue tu apodo más vergonzoso?".`,
-  duel: (n) => `Escribe ${n} frases para el juego de fiesta "Duelo de ingenio": dos jugadores completan la misma frase con la respuesta más chistosa y el resto vota. Frases cortas tipo título, sin signos de interrogación, que inviten a respuestas creativas y absurdas. Ejemplos: "Lo peor que puedes escuchar en una entrevista de trabajo", "Un superpoder completamente inútil".`
+  duel: (n) => `Escribe ${n} frases para el juego de fiesta "Duelo de ingenio": dos jugadores completan la misma frase con la respuesta más chistosa y el resto vota. Frases cortas tipo título, sin signos de interrogación, que inviten a respuestas creativas y absurdas. Ejemplos: "Lo peor que puedes escuchar en una entrevista de trabajo", "Un superpoder completamente inútil".`,
+  excuse: (n) => `Escribe ${n} situaciones incómodas para el juego de fiesta "Generador de excusas": todos reciben la misma situación y deben inventar una excusa. En segunda persona y pasado, sin signos de interrogación, máximo 16 palabras. Ejemplos: "Llegaste tres horas tarde a tu propia boda", "Le diste like a una foto de tu ex de 2018".`,
+  worst: (n) => `Escribe ${n} mensajes de chat para el juego de fiesta "La peor respuesta": los jugadores escriben la peor respuesta posible. Formato exacto "Remitente: mensaje", con el remitente en segunda persona o un rol. Mezcla parejas, entrevistas de trabajo, servicio al cliente, primeras citas, papás. Ejemplos: "Tu pareja: Tenemos que hablar de nuestra relación", "Reclutador: ¿Por qué deberíamos contratarte?".`
 };
 
 // Model output is untrusted: keep non-empty, unique, short strings in the shape each game expects.
@@ -18,6 +20,7 @@ function clean(game, list) {
     .map((q) => game === 'probable'
       ? q.replace(/^¿?\s*(quién es más probable\s+)?que\s+/i, '').replace(/[?¿.\s]+$/, '')
       : q)
+    .filter((q) => game !== 'worst' || /^[^:]{1,40}:\s*\S/.test(q)) // needs "Who: message"
     .filter((q) => q && !seen.has(q.toLowerCase()) && seen.add(q.toLowerCase()));
 }
 

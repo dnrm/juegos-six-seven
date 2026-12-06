@@ -61,6 +61,33 @@
             <button class="primary" data-act="create" data-game="duel">Crear sala <span data-icon="arrow"></span></button>
           </div>
         </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Llegaste tres horas tarde a tu propia boda</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Generador de excusas</h2>
+            <p class="muted">Todos reciben la misma situación incómoda e inventan una excusa. Se vota la más creativa, chistosa o creíble según la ronda.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="excuse">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
+        <article class="card game">
+          <div class="art">
+            <p class="bubble in" style="font-size:1.1rem">Tenemos que hablar de nuestra relación.</p>
+            <p class="bubble out" style="justify-self:end;font-size:1.1rem">Por favor levanta un ticket de soporte.</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">La peor respuesta</h2>
+            <p class="muted">Llega un mensaje y gana quien escriba la peor respuesta posible. Parejas, entrevistas, papás, servicio al cliente…</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="worst">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
       </div>
       <p class="muted" style="margin-top:20px">Más juegos muy pronto.</p>
     </section>
@@ -154,7 +181,7 @@
               </div>
               <div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Número de rondas" data-part="rounds"></div>
-                <span class="muted">${census ? 'rondas, una pregunta cada una' : s.game === 'duel' ? 'rondas, dos frases por jugador' : 'rondas de 3 preguntas'}</span>
+                <span class="muted">${census ? 'rondas, una pregunta cada una' : s.game === 'duel' ? 'rondas, dos frases por jugador' : ['excuse', 'worst'].includes(s.game) ? 'rondas, una situación cada una' : 'rondas de 3 preguntas'}</span>
               </div>
               <div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Origen de las preguntas" data-part="source"></div>
@@ -239,6 +266,37 @@
           ${duelHTML(s)}
           ${next}`, { nexts: nextsText(s) });
         if (fresh && s.verdict.sweep >= 0) setTimeout(() => $('.duel') && burst({ particleCount: 80, origin: { y: 0.4 } }), 500);
+      } else if (s.phase === 'pitch') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          ${scenarioHTML(s)}
+          <p class="lede" style="margin-top:16px">${s.game === 'worst' ? 'Escriban la peor respuesta posible desde su celular.' : `Inventen una excusa desde su celular. Esta ronda gana la <strong>${s.criterion}</strong>.`}</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="answered"></span>
+          </div>`, {
+          players: playersHTML(s, s.answered),
+          answered: `<span class="num">${s.answered.length}/${online}</span> escribieron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'ballot') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="q-small">${scenarioHTML(s)}</div>
+          ${ballotHTML(s)}
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <p class="muted center" style="margin-top:16px" data-part="voted"></p>`,
+          { voted: `<span class="num">${s.voted.length}</span> de <span class="num">${s.voters}</span> votaron por ${ballotAsk(s)}` });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'tally') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="q-small">${scenarioHTML(s)}</div>
+          ${ballotHTML(s)}
+          ${next}`, { nexts: nextsText(s) });
+        if (fresh && s.entries.some((e) => e.top)) setTimeout(() => $('.ballot') && burst({ particleCount: 80, origin: { y: 0.4 } }), 500);
       } else if (s.phase === 'question') {
         const fresh = renderView(view, key, `
           ${topbar(s, roomPill)}

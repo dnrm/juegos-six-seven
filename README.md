@@ -1,6 +1,6 @@
 # juegos six seven
 
-A hub of party games: **¿Quién es más probable?**, **Censo de amigos** (everyone answers in secret, then guesses who wrote each answer) and **Duelo de ingenio** (two anonymous answers to a prompt face off; the rest vote). One shared screen hosts, and everyone plays from their phone over WebSockets.
+A hub of party games: **¿Quién es más probable?**, **Censo de amigos** (everyone answers in secret, then guesses who wrote each answer), **Duelo de ingenio** (two anonymous answers to a prompt face off; the rest vote), **Generador de excusas** (everyone excuses themselves from the same awkward situation) and **La peor respuesta** (write the worst reply to a chat message). One shared screen hosts, and everyone plays from their phone over WebSockets.
 
 ## Local
 

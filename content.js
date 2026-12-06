@@ -236,6 +236,98 @@ const DUEL_PROMPTS = {
   ]
 };
 
+// Generador de excusas: an awkward situation everyone must excuse themselves from. Second person, past tense.
+const EXCUSES = {
+  suave: [
+    'Llegaste tres horas tarde a tu propia boda',
+    'Te quedaste dormido en tu propia presentación',
+    'Te comiste el pastel de cumpleaños antes de la fiesta',
+    'Olvidaste el nombre de tu mejor amigo al presentarlo',
+    'Llegaste en pijama a una junta importante',
+    'Rompiste el florero favorito de tu abuela',
+    'Saludaste de mano a alguien que te iba a abrazar',
+    'Le cantaste "Las mañanitas" a la persona equivocada',
+    'Te encontraron hablando solo en el elevador',
+    'Llevaste ensalada a una carne asada',
+    'Te perdiste en tu propio edificio',
+    'Contestaste "tú también" cuando el mesero dijo "buen provecho"'
+  ],
+  medio: [
+    'Le diste like a una foto de tu ex de 2018',
+    'Gastaste todo el presupuesto de la empresa en LEGO',
+    'Mandaste un meme al grupo del trabajo en vez de al de amigos',
+    'Tu jefe te vio en la playa el día que te reportaste enfermo',
+    'Dejaste la cámara prendida en una videollamada mientras comías',
+    'Te descubrieron usando la cuenta de Netflix de tu ex',
+    'Llegaste a la boda de tu prima con el mismo vestido que la novia',
+    'Tu mamá encontró tu historial de búsqueda',
+    'Roncaste en plena junta con el director general',
+    'Le dijiste "te amo" a tu jefe al colgar la llamada',
+    'Te vieron saliendo del cine con alguien que no era tu pareja',
+    'Reenviaste un audio criticando a alguien… a ese alguien'
+  ],
+  picante: [
+    'Te equivocaste de nombre en plena cita romántica',
+    'Tus suegros te encontraron en ropa interior en su cocina',
+    'Le escribiste a tu ex a las 3 a.m. "¿estás despierto?"',
+    'Te cacharon stalkeando el Instagram de tu crush… desde su cuenta',
+    'Llegaste a casa a las 6 a.m. con la camisa de otra persona',
+    'Tu pareja encontró un chat tuyo llamado "Plan B"',
+    'Te fuiste de la fiesta con el ex de tu mejor amiga',
+    'Despertaste en una boda que no era de nadie que conocieras',
+    'Tu foto de perfil de la app de citas apareció en el grupo familiar',
+    'Le diste "me encanta" a tu propia foto en traje de baño',
+    'Tu jefe escuchó tu nota de voz describiendo tu cita de anoche',
+    'Te cacharon besándote con alguien en la boda de tu ex'
+  ]
+};
+
+// La peor respuesta: "Who: message" chats; players write the worst possible reply.
+const WORST_CHATS = {
+  suave: [
+    'Tu abuela: Mijo, ¿ya comiste?',
+    'Tu mamá: ¿A qué hora llegas a cenar?',
+    'Tu vecino: Oye, creo que tu perro se metió a mi casa',
+    'Servicio al cliente: Gracias por llamar, ¿en qué le puedo ayudar?',
+    'Tu amigo: ¿Me puedes prestar 200 pesos?',
+    'Tu maestra: ¿Por qué no entregaste la tarea?',
+    'Tu papá: ¿Cómo se manda una foto por WhatsApp?',
+    'El repartidor: Ya estoy afuera de tu casa',
+    'Tu hermano: ¿Quién se acabó mi cereal?',
+    'Tu doctor: Ya tengo los resultados de tus análisis',
+    'Tu tía: ¿Y para cuándo la boda?',
+    'Tu amigo: Estoy muy triste, ¿podemos hablar?'
+  ],
+  medio: [
+    'Tu pareja: Tenemos que hablar de nuestra relación',
+    'Reclutador: ¿Por qué deberíamos contratarte?',
+    'Tu jefe: ¿Puedes pasar a mi oficina un momento?',
+    'Tu cita: Me la pasé muy bien hoy, ¿nos vemos otra vez?',
+    'Tu mamá: Encontré algo en tu cuarto…',
+    'Tu casero: La renta venció hace una semana',
+    'Tu mejor amigo: Me voy a casar y quiero que seas mi padrino',
+    'Policía: ¿Sabe por qué lo detuve?',
+    'Tu suegra: ¿Qué te pareció mi comida?',
+    'Recursos Humanos: Recibimos una queja sobre ti',
+    'Tu ex: Hola, ¿cómo has estado?',
+    'Tu amiga: ¿Cómo me veo con este corte de pelo?'
+  ],
+  picante: [
+    'Tu pareja: ¿Quién es esa persona que te escribe a las 2 a.m.?',
+    'Tu crush: Oye, ¿te gusto?',
+    'Tu cita: ¿Quieres subir a mi departamento?',
+    'Tu ex: Te extraño',
+    'Tu pareja: Creo que estoy embarazada',
+    'Tu suegro: ¿Cuáles son tus intenciones con mi hija?',
+    'Tu pareja: ¿Me estás engañando?',
+    'Número desconocido: Sé lo que hiciste el sábado',
+    'Tu cita: Te tengo que confesar algo: estoy casado',
+    'Tu pareja: ¿Soy el mejor que has tenido?',
+    'Tu mejor amigo: Me besé con tu ex',
+    'Tu jefe: ¿Por qué llegaste con la misma ropa de ayer?'
+  ]
+};
+
 const INTENSITIES = [
   { id: 'suave', label: 'Suave', hint: 'Preguntas tiernas, para cualquier grupo' },
   { id: 'medio', label: 'Medio', hint: 'Chistosas, un poquito comprometedoras' },
@@ -254,4 +346,4 @@ const CHALLENGES = [
   { label: 'Galería', text: 'Enseña la última foto de tu galería' }
 ];
 
-module.exports = { QUESTIONS, CENSUS_QUESTIONS, DUEL_PROMPTS, INTENSITIES, CHALLENGES };
+module.exports = { QUESTIONS, CENSUS_QUESTIONS, DUEL_PROMPTS, EXCUSES, WORST_CHATS, INTENSITIES, CHALLENGES };

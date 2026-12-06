@@ -89,6 +89,7 @@ const topbar = (s, extra = '') => `<div class="topbar">
     <span class="row">${extra}${quitHTML(s)}${s.questionNumber ? `${levelPill(s)}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
       ${s.game === 'census'
         ? (s.answer ? `<span class="pill">Respuesta <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
+        : s.game === 'excuse' || s.game === 'worst' ? ''
         : s.game === 'duel'
         ? (s.matchup ? `<span class="pill">Duelo <span class="num">${s.matchup.index}/${s.matchup.total}</span></span>` : '')
         : `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>`}` : ''}</span>
@@ -181,7 +182,7 @@ const medal = (place) => {
 function podiumHTML(s) {
   const [a, b, c, ...rest] = s.podium;
   const plural = (n) => `${s.game === 'probable' ? 'voto' : 'punto'}${n === 1 ? '' : 's'}`;
-  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>' };
+  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>' };
   const step = (p, cls, place) => p ? `<div class="step ${cls}">
       ${medal(place)}
       <div><div class="pname">${esc(p.name)}</div></div>
@@ -308,4 +309,31 @@ function duelHTML(s, { pick = false, me = null } = {}) {
     return `<${tag} class="card pastel duel-card side-${side} ${won ? 'won' : ''} ${v && !won ? 'lost' : ''}" ${pick ? `data-act="pick" data-side="${side}"` : ''} style="animation-delay:${side * 0.1}s">
       <p class="duel-text">${body}</p>${meta}</${tag}>`;
   }).join('<span class="vs serif">vs</span>')}</div>`;
+}
+
+// ---------- Generador de excusas / La peor respuesta ----------
+// Excuse: the situation as a title. Worst: "Who: message" as an incoming chat bubble.
+function scenarioHTML(s) {
+  if (s.game !== 'worst') return `<h1 class="q-title"><span class="serif">${esc(s.question)}</span></h1>`;
+  const at = s.question.indexOf(':');
+  const [who, msg] = at > 0 ? [s.question.slice(0, at), s.question.slice(at + 1)] : ['Alguien', s.question];
+  return `<div class="chat"><span class="chat-who">${esc(who.trim())}</span><p class="bubble in">${esc(msg.trim())}</p></div>`;
+}
+
+const ballotAsk = (s) => s.game === 'worst' ? 'la peor respuesta' : `la excusa ${s.criterion}`;
+
+// Every answer on one ballot. pick: phone buttons (own answer disabled); after the tally, authors and votes.
+function ballotHTML(s, { pick = false } = {}) {
+  return `<div class="ballot">${s.entries.map((e, i) => {
+    const text = s.game === 'worst' ? `<span class="bubble out">${esc(e.text)}</span>` : esc(e.text);
+    const meta = e.name ? `<div class="duel-meta">
+        <span class="duel-author">${esc(e.name)}${e.mine ? ' (tú)' : ''}</span>
+        <span class="muted"><span class="num">${e.votes}</span> voto${e.votes === 1 ? '' : 's'} · <span class="num">+${e.points}</span></span>
+        ${e.top ? `<span class="pill gain">${icon('crown')} La ${s.game === 'worst' ? 'peor' : 'mejor'}</span>` : ''}
+      </div>` : e.mine ? '<span class="muted">Tu respuesta</span>' : '';
+    const tag = pick ? 'button' : 'div';
+    const cls = e.name ? (e.top ? 'won' : 'lost') : '';
+    return `<${tag} class="card pastel ballot-card ${cls}" style="--c:${PASTELS[i % PASTELS.length]};animation-delay:${i * 0.06}s" ${pick ? `data-act="pick" data-side="${i}" ${e.mine ? 'disabled' : ''}` : ''}>
+      <p class="duel-text">${text}</p>${meta}</${tag}>`;
+  }).join('')}</div>`;
 }
