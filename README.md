@@ -1,6 +1,6 @@
 # juegos six seven
 
-A hub of party games: **¿Quién es más probable?** and **Censo de amigos** (everyone answers in secret, then guesses who wrote each answer). One shared screen hosts, and everyone plays from their phone over WebSockets.
+A hub of party games: **¿Quién es más probable?**, **Censo de amigos** (everyone answers in secret, then guesses who wrote each answer) and **Duelo de ingenio** (two anonymous answers to a prompt face off; the rest vote). One shared screen hosts, and everyone plays from their phone over WebSockets.
 
 ## Local
 
@@ -28,4 +28,4 @@ Put `OPENAI_API_KEY=...` in a `.env` file (or a Railway variable) and the lobby'
 
 ## Edit content
 
-Questions for both games and the 8 wheel challenges live in `content.js`.
+Questions and prompts for every game and the 8 wheel challenges live in `content.js`.

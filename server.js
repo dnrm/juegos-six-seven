@@ -7,6 +7,8 @@ const QRCode = require('qrcode');
 const { WebSocketServer } = require('ws');
 const { Room } = require('./game');
 const { CensusRoom } = require('./census');
+const { DuelRoom } = require('./duel');
+const GAMES = { probable: Room, census: CensusRoom, duel: DuelRoom };
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -73,7 +75,7 @@ const handlers = {
   host(ws, { game }) {
     const code = newCode();
     const entry = { hostKey: crypto.randomUUID(), sockets: new Set() };
-    const Game = game === 'census' ? CensusRoom : Room;
+    const Game = GAMES[game] || Room;
     entry.room = new Game(code, () => broadcast(entry));
     rooms.set(code, entry);
     ws.isHost = true;
@@ -87,7 +89,7 @@ const handlers = {
     if (!ws.isHost || !entry) return;
     const old = entry.room;
     old.close();
-    const Game = game === 'census' ? CensusRoom : Room;
+    const Game = GAMES[game] || Room;
     entry.room = new Game(old.code, () => broadcast(entry));
     for (const p of old.connected()) entry.room.players.set(p.id, p);
     Object.assign(entry.room, { rounds: old.rounds, intensity: old.intensity, source: old.source });

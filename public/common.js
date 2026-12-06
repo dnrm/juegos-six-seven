@@ -89,6 +89,8 @@ const topbar = (s, extra = '') => `<div class="topbar">
     <span class="row">${extra}${quitHTML(s)}${s.questionNumber ? `${levelPill(s)}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
       ${s.game === 'census'
         ? (s.answer ? `<span class="pill">Respuesta <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
+        : s.game === 'duel'
+        ? (s.matchup ? `<span class="pill">Duelo <span class="num">${s.matchup.index}/${s.matchup.total}</span></span>` : '')
         : `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>`}` : ''}</span>
   </div>`;
 
@@ -178,15 +180,15 @@ const medal = (place) => {
 
 function podiumHTML(s) {
   const [a, b, c, ...rest] = s.podium;
-  const census = s.game === 'census';
-  const plural = (n) => `${census ? 'punto' : 'voto'}${n === 1 ? '' : 's'}`;
+  const plural = (n) => `${s.game === 'probable' ? 'voto' : 'punto'}${n === 1 ? '' : 's'}`;
+  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>' };
   const step = (p, cls, place) => p ? `<div class="step ${cls}">
       ${medal(place)}
       <div><div class="pname">${esc(p.name)}</div></div>
       <div class="votes">${p.votes}<small>${plural(p.votes)}</small></div>
     </div>` : '';
   return `<div class="podium-head">
-      <h1 class="title">¡${esc(a?.name || '')} ${census ? 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>' : 'es <span class="serif tint-lavender">el más probable!</span>'}</h1>
+      <h1 class="title">¡${esc(a?.name || '')} ${crown[s.game]}</h1>
     </div>
     <div class="podium">${step(b, 'p2', 2)}${step(a, 'p1', 1)}${step(c, 'p3', 3)}</div>
     <ol class="rest">${rest.map((p, i) => `<li><span class="place">${i + 4}</span>
@@ -285,4 +287,25 @@ function revealSummary(s) {
     : `<span class="pill">Nadie adivinó</span>`;
   const fooled = r.fooled ? `<span class="pill gain">${esc(r.authorName)} engañó a <span class="num">${r.fooled}</span> <span class="num">+${r.fooled * s.points.fool}</span></span>` : '';
   return `<div class="row center reveal-sum">${right}${fooled}</div>`;
+}
+
+// ---------- Duelo de ingenio ----------
+const duelPromptHTML = (text) => `<h1 class="q-title"><span class="serif">${esc(text)}</span></h1>`;
+
+// The two answers side by side. pick: phone buttons to vote; after the verdict, authors, votes and points.
+function duelHTML(s, { pick = false, me = null } = {}) {
+  const v = s.verdict, total = v ? v.counts[0] + v.counts[1] : 0;
+  return `<div class="duel">${s.matchup.answers.map((text, side) => {
+    const body = text === null ? '<span class="muted">Sin respuesta</span>' : esc(text);
+    const won = v && v.counts[side] > v.counts[1 - side];
+    const meta = v ? `<div class="duel-meta">
+        <span class="duel-author">${esc(v.names[side])}${v.authors[side] === me ? ' (tú)' : ''}</span>
+        <span class="num duel-votes">${total ? Math.round((v.counts[side] / total) * 100) : 0}%</span>
+        <span class="muted">${v.counts[side]} voto${v.counts[side] === 1 ? '' : 's'} · <span class="num">+${v.points[side]}</span></span>
+        ${v.sweep === side ? `<span class="pill gain">${icon('crown')} ¡Arrasó! +${s.points.sweep}</span>` : ''}
+      </div>` : '';
+    const tag = pick ? 'button' : 'div';
+    return `<${tag} class="card pastel duel-card side-${side} ${won ? 'won' : ''} ${v && !won ? 'lost' : ''}" ${pick ? `data-act="pick" data-side="${side}"` : ''} style="animation-delay:${side * 0.1}s">
+      <p class="duel-text">${body}</p>${meta}</${tag}>`;
+  }).join('<span class="vs serif">vs</span>')}</div>`;
 }

@@ -87,6 +87,7 @@
       if (b.dataset.act === 'leave' && confirm('¿Salir de la sala?')) { api.send({ t: 'leave' }); showJoin('Saliste de la sala. Escribe un código para entrar a otra.'); }
       if (b.dataset.act === 'next') api.send({ t: 'next' });
       if (b.dataset.act === 'guess') api.send({ t: 'guess', target: b.dataset.id });
+      if (b.dataset.act === 'pick') api.send({ t: 'vote', target: Number(b.dataset.side) });
     });
     view.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -97,8 +98,8 @@
     function render(s) {
       const me = session.playerId;
       if (s.phase !== 'podium') stopParty();
-      if (s.phase !== 'question') stopTimer();
-      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.myAnswer ? 'sent' : '');
+      if (!s.remainingMs) stopTimer(); // timed phases keep their countdown across partial updates
+      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.myAnswer ? 'sent' : '') + (s.matchup?.index || '') + (s.myPrompt?.n || '');
       const online = s.players.filter((p) => p.connected).length;
       const bar = `<div class="topbar"><span class="brandmark">${icon('sparkle')} ${esc(session.name)}</span>
         <span class="row"><button class="outline quit" data-act="leave">Salir</button>${s.questionNumber ? `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>` : `<span class="pill">Sala <span class="num">${s.code}</span></span>`}</span></div>`;
@@ -162,6 +163,49 @@
           <h2 class="title result-line ${right || (mine && r.fooled) ? 'win' : ''}">${result}</h2>
           <div data-part="next"></div>`, { next: next() });
         if (fresh && (right || (mine && r.fooled))) setTimeout(() => $('.anon') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
+      } else if (s.phase === 'write') {
+        const fresh = renderView(view, key, `${bar}
+          ${s.myPrompt
+            ? `<p class="muted">Frase <span class="num">${s.myPrompt.n}/${s.myPrompt.of}</span></p>${duelPromptHTML(s.myPrompt.text)}`
+            : ''}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          ${s.myPrompt
+            ? `<form class="card join-card" autocomplete="off">
+                <label for="answer-text">Tu respuesta (anónima hasta el final del duelo)</label>
+                <input id="answer-text" maxlength="80" placeholder="Lo más chistoso que se te ocurra" required enterkeyhint="send">
+                <button class="big primary block">Enviar ${icon('arrow')}</button>
+              </form><p class="muted" style="margin-top:12px" data-part="count"></p>`
+            : `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Respuestas <span class="serif" style="display:inline">enviadas</span></h2>
+                <p class="muted" data-part="count"></p></div>`}`,
+          { count: `${s.written.length} de ${online} ya terminaron` });
+        if (fresh) { startTimer(s.remainingMs, s.durationMs); $('#answer-text')?.focus(); }
+      } else if (s.phase === 'battle') {
+        const fresh = renderView(view, key, `${bar}
+          <div class="q-small">${duelPromptHTML(s.matchup.prompt)}</div>
+          <div class="bar-track" style="margin-top:16px"><div class="bar-fill"></div></div>
+          <div data-part="vote"></div>`, {
+          vote: s.matchup.mine
+            ? `${duelHTML(s)}<div class="sent"><span class="tick">${icon('sparkle')}</span><h2 class="title" style="font-size:1.8rem">Es tu <span class="serif" style="display:inline">duelo</span></h2>
+                <p class="muted">Pon cara de póker mientras los demás votan.</p></div>`
+            : s.myVote !== null
+              ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2>
+                  <p class="muted">${s.voted.length} de ${s.voters} ya votaron</p></div>`
+              : `<p class="muted" style="margin-top:20px">Toca la más chistosa</p>${duelHTML(s, { pick: true })}`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'verdict') {
+        const v = s.verdict, side = v.authors.indexOf(me);
+        const won = side >= 0 && v.counts[side] > v.counts[1 - side];
+        const result = side >= 0
+          ? (won ? `¡Ganaste el duelo! <span class="num">+${v.points[side]}</span>` : `<span class="num">+${v.points[side]}</span> puntos`)
+          : v.voters[me] === undefined ? 'No votaste' : v.counts[v.voters[me]] > v.counts[1 - v.voters[me]] ? 'Votaste por la ganadora' : 'Votaste por la otra';
+        const fresh = renderView(view, key, `${bar}
+          <div class="q-small">${duelPromptHTML(s.matchup.prompt)}</div>
+          ${duelHTML(s, { me })}
+          <h2 class="title result-line ${won ? 'win' : ''}">${result}</h2>
+          <div data-part="next"></div>`, { next: next() });
+        if (fresh && won) setTimeout(() => $('.duel') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
       } else if (s.phase === 'question') {
         const fresh = renderView(view, key, `${bar}
           ${questionHTML(s)}

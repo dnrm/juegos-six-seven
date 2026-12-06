@@ -217,3 +217,40 @@ test('toLobby resets a running game; leave drops a player', () => {
   assert.strictEqual(room.players.get(ids[2]).connected, false);
   room.close();
 });
+
+const { DuelRoom } = require('./duel');
+
+test('duel: two answers each, head-to-head votes, share + sweep scoring', () => {
+  const room = new DuelRoom('9999');
+  room.rounds = 3;
+  const ids = ['Ana', 'Beto', 'Caro', 'Dani'].map((n) => room.join(n).player.id);
+  room.start();
+  assert.strictEqual(room.phase, 'write');
+  assert.strictEqual(room.matchups.length, 4);
+  for (const id of ids) {
+    assert.strictEqual(room.pending(id).length, 2);
+    assert.ok(room.snapshot(id).myPrompt);
+    room.answer(id, `uno ${id}`);
+    room.answer(id, `dos ${id}`);
+  }
+  assert.strictEqual(room.phase, 'battle');
+  const m = room.current();
+  const snap = room.snapshot(ids[0]);
+  assert.strictEqual(JSON.stringify(snap).includes('"authors"'), false); // authors hidden mid-vote
+  room.vote(m.authors[0], 1); // authors can't vote
+  assert.strictEqual(room.votes.size, 0);
+  const voters = ids.filter((id) => !m.authors.includes(id));
+  voters.forEach((id) => room.vote(id, 0));
+  assert.strictEqual(room.phase, 'verdict');
+  assert.deepStrictEqual(room.verdict.points, [1000 + 250, 0]);
+  assert.strictEqual(room.totals.get(m.authors[0]), 1250);
+  // Play through: 4 matchups per round, 3 rounds, then podium.
+  for (let r = 0; r < 3; r++) {
+    while (room.phase === 'verdict' || room.phase === 'battle') {
+      if (room.phase === 'battle') room.endBattle();
+      room.advance();
+    }
+    if (room.phase === 'write') room.endWrite(); // nobody answers: round skipped
+  }
+  assert.strictEqual(room.phase, 'podium');
+});

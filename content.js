@@ -151,6 +151,91 @@ const CENSUS_QUESTIONS = {
   ]
 };
 
+// Duelo de ingenio: prompts two players answer with something funny. Sentence-style, no question needed.
+const DUEL_PROMPTS = {
+  suave: [
+    'El peor nombre para un perro',
+    'Lo que nunca debes decir en una primera cita con tu abuela',
+    'Un sabor de helado que nadie pidió',
+    'El título de la película de tu vida',
+    'Lo que haría un gato si fuera presidente',
+    'El peor regalo de cumpleaños posible',
+    'Una mala idea para un parque de diversiones',
+    'Lo que diría tu planta si pudiera hablar',
+    'El nombre de una banda de rock formada por abuelitas',
+    'Un superpoder completamente inútil',
+    'Lo que encontrarías en el bolsillo de un pirata',
+    'La peor clase que podrían enseñar en la escuela',
+    'Lo primero que harías si fueras invisible un día',
+    'Un nuevo deporte olímpico que debería existir',
+    'El peor lugar para quedarse dormido',
+    'Una frase que diría un robot con depresión',
+    'El ingrediente secreto de la salsa de la abuela',
+    'Un mal eslogan para una pizzería',
+    'Lo que realmente hay dentro de una piñata',
+    'La peor canción para el primer baile de una boda',
+    'Un invento que solucionaría un problema que nadie tiene',
+    'Lo que piensan las palomas de nosotros',
+    'El nombre de un restaurante de comida para fantasmas',
+    'Una regla nueva para el Monopoly',
+    'Lo que dice tu refri cuando lo abres a las 3 a.m.'
+  ],
+  medio: [
+    'Lo peor que puedes escuchar en una entrevista de trabajo',
+    'Lo que nunca debes poner en tu perfil de una app de citas',
+    'Una mala excusa para llegar tarde al trabajo',
+    'El peor mensaje para mandar al grupo de la familia',
+    'Lo que nadie quiere escuchar de su dentista',
+    'Un mal consejo para una boda',
+    'Lo que realmente significa "ahorita voy"',
+    'La peor frase para romper el hielo',
+    'Lo que haría tu ex si ganara la lotería',
+    'Una mala razón para renunciar',
+    'Lo último que quieres oír del piloto del avión',
+    'El peor nombre para un bar',
+    'El chisme más aburrido del mundo',
+    'Una señal de que la fiesta ya se acabó',
+    'Lo que no debes decir en el velorio',
+    'El peor tatuaje para hacerte con tu pareja',
+    'Lo que el GPS debería decir cuando te pierdes',
+    'La verdadera razón por la que nadie contesta llamadas',
+    'Un mal momento para decir "te amo"',
+    'Lo que dice la gente en el gimnasio cuando no hay nadie',
+    'La peor reseña de cinco estrellas',
+    'Lo que pasa en el grupo de WhatsApp de los vecinos',
+    'Un mal título para tu autobiografía',
+    'Lo que no quieres encontrar en el historial de tu papá',
+    'La peor forma de pedir aumento'
+  ],
+  picante: [
+    'Lo que nunca debes gritar en la cama',
+    'El peor apodo de cariño posible',
+    'Lo que realmente pensaste en tu primera cita',
+    'Lo que no debes decir después de un beso',
+    'El peor lugar para una cita romántica',
+    'Lo que escribirías borracho a tu ex a las 3 a.m.',
+    'La peor confesión para hacer en Año Nuevo',
+    'El nombre de un perfume que huele a mala decisión',
+    'Lo que haría tu crush si supiera lo que piensas',
+    'Una regla secreta para sobrevivir a una relación',
+    'Lo que nadie admite que hace en la regadera',
+    'El peor mensaje para recibir de "número desconocido"',
+    'La verdadera razón de tu última ruptura',
+    'Lo que diría tu cama si pudiera hablar',
+    'El peor juguete para una despedida de soltera',
+    'Lo que no debes decir cuando conoces a tus suegros',
+    'Una mala frase para ligar en un funeral',
+    'El peor secreto para descubrir en una boda',
+    'Lo que realmente pasa en un viaje de solteros',
+    'La peor canción para un momento romántico',
+    'Lo que está prohibido hacer en la primera cita',
+    'Lo que encontrarías en la mesita de noche de tu jefe',
+    'Una mentira que todos dicen en las apps de citas',
+    'El peor regalo de aniversario',
+    'Lo que no quieres que tu mamá lea en tu celular'
+  ]
+};
+
 const INTENSITIES = [
   { id: 'suave', label: 'Suave', hint: 'Preguntas tiernas, para cualquier grupo' },
   { id: 'medio', label: 'Medio', hint: 'Chistosas, un poquito comprometedoras' },
@@ -169,4 +254,4 @@ const CHALLENGES = [
   { label: 'Galería', text: 'Enseña la última foto de tu galería' }
 ];
 
-module.exports = { QUESTIONS, CENSUS_QUESTIONS, INTENSITIES, CHALLENGES };
+module.exports = { QUESTIONS, CENSUS_QUESTIONS, DUEL_PROMPTS, INTENSITIES, CHALLENGES };

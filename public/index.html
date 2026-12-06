@@ -48,6 +48,19 @@
             <button class="primary" data-act="create" data-game="census">Crear sala <span data-icon="arrow"></span></button>
           </div>
         </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Lo peor que puedes escuchar en una entrevista de trabajo</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Duelo de ingenio</h2>
+            <p class="muted">Respondan frases con lo más chistoso que se les ocurra. Dos respuestas anónimas se enfrentan y los demás votan.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="duel">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
       </div>
       <p class="muted" style="margin-top:20px">Más juegos muy pronto.</p>
     </section>
@@ -114,9 +127,9 @@
 
     function render(s) {
       if (s.phase !== 'podium') stopParty();
-      if (s.phase !== 'question') stopTimer();
+      if (!s.remainingMs) stopTimer(); // timed phases keep their countdown across partial updates
       const census = s.game === 'census';
-      const key = s.phase + s.questionNumber + (s.answer?.index || '');
+      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.matchup?.index || '');
       const online = s.players.filter((p) => p.connected).length;
       const roomPill = `<span class="pill">Sala <span class="num">${s.code}</span></span>`;
       const next = advanceHTML(s, `<button class="big primary" data-act="next">Siguiente ${icon('arrow')}</button>`);
@@ -141,7 +154,7 @@
               </div>
               <div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Número de rondas" data-part="rounds"></div>
-                <span class="muted">${census ? 'rondas, una pregunta cada una' : 'rondas de 3 preguntas'}</span>
+                <span class="muted">${census ? 'rondas, una pregunta cada una' : s.game === 'duel' ? 'rondas, dos frases por jugador' : 'rondas de 3 preguntas'}</span>
               </div>
               <div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Origen de las preguntas" data-part="source"></div>
@@ -195,6 +208,37 @@
           ${revealSummary(s)}
           ${next}`, { nexts: nextsText(s) });
         if (fresh && s.reveal.correct.length) setTimeout(() => $('.anon') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
+      } else if (s.phase === 'write') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Escriban <span class="serif">lo más chistoso que se les ocurra</span></h1>
+          <p class="lede" style="margin-top:16px">Cada quien responde dos frases en su celular. Luego las respuestas se enfrentan de dos en dos.</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="written"></span>
+          </div>`, {
+          players: playersHTML(s, s.written),
+          written: `<span class="num">${s.written.length}/${online}</span> terminaron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'battle') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="q-small">${duelPromptHTML(s.matchup.prompt)}</div>
+          ${duelHTML(s)}
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <p class="muted center" style="margin-top:16px" data-part="voted"></p>`,
+          { voted: `<span class="num">${s.voted.length}</span> de <span class="num">${s.voters}</span> votaron por la más chistosa` });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'verdict') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="q-small">${duelPromptHTML(s.matchup.prompt)}</div>
+          ${duelHTML(s)}
+          ${next}`, { nexts: nextsText(s) });
+        if (fresh && s.verdict.sweep >= 0) setTimeout(() => $('.duel') && burst({ particleCount: 80, origin: { y: 0.4 } }), 500);
       } else if (s.phase === 'question') {
         const fresh = renderView(view, key, `
           ${topbar(s, roomPill)}

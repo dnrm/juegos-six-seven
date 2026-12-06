@@ -320,6 +320,25 @@ html.tv { font-size: clamp(16px, 0.9vw + 6px, 26px); }
 .phone .podium-head .title { font-size: clamp(2rem, 9vw, 2.8rem); }
 .join-card { display: grid; gap: 12px; margin-top: 28px; }
 
+/* Duelo de ingenio */
+.duel { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 16px; margin: 28px 0 16px; }
+.duel .vs { align-self: center; color: var(--muted); font-size: 1.6rem; }
+.duel-card { display: grid; align-content: center; gap: 16px; min-height: 140px; text-align: center; border: 0; font: inherit; animation: enter 0.5s var(--ease) both; transition: opacity 0.4s, transform 0.4s var(--ease); }
+.duel-card.side-0 { background: var(--rose); }
+.duel-card.side-1 { background: var(--sky); }
+button.duel-card { cursor: pointer; width: 100%; }
+button.duel-card:active { transform: scale(0.97); }
+.duel-card.won { transform: scale(1.03); }
+.duel-card.lost { opacity: 0.6; }
+.duel-text { margin: 0; font-weight: 600; font-size: clamp(1.2rem, 3vw, 2.4rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.duel-meta { display: grid; gap: 4px; justify-items: center; }
+.duel-author { font-weight: 600; font-size: 1.1rem; }
+.duel-votes { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1; }
+.phone .duel { grid-template-columns: 1fr; gap: 10px; }
+.phone .duel .vs { justify-self: center; font-size: 1.2rem; }
+.phone .duel-card { min-height: 110px; }
+.phone .duel-text { font-size: 1.3rem; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
