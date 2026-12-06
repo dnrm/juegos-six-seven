@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es" class="tv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>juegos six seven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <section id="hub">
+      <div class="hub-hero">
+        <h1 class="wordmark">juegos <span class="serif">six seven</span></h1>
+        <p class="lede" style="margin-top:20px">Juegos para la fiesta. Una pantalla para todos y cada quien juega desde su celular.</p>
+      </div>
+      <div class="games">
+        <article class="card game">
+          <div class="art">
+            <p class="serif">¿Quién es más probable que se duerma en su propia fiesta?</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">¿Quién es más probable?</h2>
+            <p class="muted">Voten quién del grupo haría cada cosa. Cada tres preguntas, el más votado gira la ruleta de retos.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">2+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
+      </div>
+      <p class="muted" style="margin-top:20px">Más juegos muy pronto.</p>
+    </section>
+    <section id="host" class="hidden" aria-live="polite"></section>
+  </main>
+
+  <script src="/vendor/confetti.js"></script>
+  <script src="/common.js"></script>
+  <script>
+
+    const hub = $('#hub'), view = $('#host');
+    let session = JSON.parse(localStorage.getItem('host') || 'null');
+
+    const api = connect((api) => { if (session) api.send({ t: 'rehost', ...session }); }, onMsg);
+
+    function showHub() {
+      session = null;
+      localStorage.removeItem('host');
+      stopTimer(); stopParty(); forceRerender();
+      view.classList.add('hidden');
+      hub.classList.remove('hidden');
+    }
+
+    function onMsg(m) {
+      if (m.t === 'hosted') {
+        session = { code: m.code, hostKey: m.hostKey };
+        localStorage.setItem('host', JSON.stringify(session));
+      } else if (m.t === 'closed' || (m.t === 'error' && m.msg === 'nohost')) {
+        showHub();
+      } else if (m.t === 'state') {
+        hub.classList.add('hidden');
+        view.classList.remove('hidden');
+        render(m.state);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const act = b.dataset.act;
+      if (act === 'create') api.send({ t: 'host' });
+      else if (act === 'intensity') api.send({ t: 'intensity', intensity: b.dataset.id });
+      else if (act === 'rounds') api.send({ t: 'rounds', rounds: Number(b.dataset.n) });
+      else if (act === 'close') api.send({ t: 'close' });
+      else api.send({ t: act }); // start, next, again
+    });
+
+    function render(s) {
+      if (s.phase !== 'podium') stopParty();
+      if (s.phase !== 'question') stopTimer();
+      const key = s.phase + s.questionNumber;
+      const online = s.players.filter((p) => p.connected).length;
+      const roomPill = `<span class="pill">Sala <span class="num">${s.code}</span></span>`;
+      const next = advanceHTML(s, `<button class="big primary" data-act="next">Siguiente ${icon('arrow')}</button>`);
+
+      if (s.phase === 'lobby') {
+        renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="lobby">
+            <div class="card pastel lavender">
+              <div class="qr-tile"><img src="/qr?code=${s.code}" alt="Código QR para unirse a la sala ${s.code}"></div>
+            </div>
+            <div class="stack" style="gap:24px">
+              <div>
+                <h1 class="title">Únete a la <span class="serif tint-lavender">partida</span></h1>
+                <p class="code num">${s.code}</p>
+                <p class="muted">O entra a <strong style="color:var(--text);font-weight:600">${esc(location.host)}/play.html</strong> y escribe el código</p>
+              </div>
+              <div class="players" data-part="players"></div>
+              <div class="row" style="gap:16px">
+                <div class="track" role="group" aria-label="Intensidad de las preguntas" data-part="intensity"></div>
+                <span class="muted" data-part="intensityHint"></span>
+              </div>
+              <div class="row" style="gap:16px">
+                <div class="track" role="group" aria-label="Número de rondas" data-part="rounds"></div>
+                <span class="muted">rondas de 3 preguntas</span>
+              </div>
+              <div data-part="start"></div>
+            </div>
+          </div>`, {
+          players: s.players.length ? playersHTML(s) : `<span class="waiting">${icon('users')} Esperando jugadores<span class="dots"></span></span>`,
+          intensity: s.intensities.map((l) => `<button data-act="intensity" data-id="${l.id}" class="${l.id === s.intensity ? 'on' : ''} lvl-${l.id}" aria-pressed="${l.id === s.intensity}">${l.label}</button>`).join(''),
+          intensityHint: esc(levelOf(s).hint),
+          rounds: s.roundOptions.map((n) => `<button data-act="rounds" data-n="${n}" class="${n === s.rounds ? 'on' : ''}" aria-pressed="${n === s.rounds}">${n}</button>`).join(''),
+          start: `<div class="row" style="gap:16px"><button class="big primary" data-act="start" ${online < 2 ? 'disabled' : ''}>Empezar ${icon('arrow')}</button>
+            <span class="muted">${online < 2 ? 'Se necesitan al menos 2 jugadores' : `${online} jugadores listos`}</span></div>`
+        });
+      } else if (s.phase === 'question') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          ${questionHTML(s)}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="voted"></span>
+          </div>`, {
+          players: playersHTML(s, s.voted),
+          voted: `<span class="num">${s.voted.length}/${online}</span> votaron`
+        });
+        if (fresh) startTimer(s.remainingMs);
+      } else if (s.phase === 'results') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="q-small">${questionHTML(s)}</div>
+          ${resultsHTML(s)}${next}`, { nexts: nextsText(s) });
+        if (fresh && s.tally[0]?.count > (s.tally[1]?.count ?? 0)) setTimeout(() => $('.results') && burst({ particleCount: 70, origin: { y: 0.3 } }), 800);
+      } else if (s.phase === 'wheel') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="wheel-layout">
+            ${wheelHTML(s)}
+            <div class="stack" style="gap:20px">
+              <h1 class="title">Ruleta <span class="serif tint-pistachio">de retos</span></h1>
+              <p class="muted">Fin de la ronda ${s.round}. Quien recibió más votos en esta ronda cumple el reto.</p>
+              <div id="challenge">${challengePending(s)}</div>
+              ${next}
+            </div>
+          </div>`, { nexts: nextsText(s) });
+        if (fresh) spinWheel(s, '#challenge');
+      } else if (s.phase === 'podium') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          ${podiumHTML(s)}
+          <div class="row center">
+            <button class="big primary" data-act="again">${icon('again')} Jugar otra vez</button>
+            <button class="big outline" data-act="close">${icon('home')} Volver al inicio</button>
+          </div>`);
+        if (fresh) celebrate();
+      }
+    }
+  </script>
+</body>
+</html>

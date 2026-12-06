@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-06T21:23:41.019Z",
+        "reason": "user confirmed: user explicitly asked for Plus Jakarta Sans as the sans (with Source Serif 4)"
+      }
+    ]
+  }
+}

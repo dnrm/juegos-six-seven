@@ -1,0 +1,19 @@
+{
+  "name": "juegos-six-seven",
+  "version": "1.0.0",
+  "private": true,
+  "description": "juegos six seven: ¿Quién es más probable?",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.1"
+  }
+}

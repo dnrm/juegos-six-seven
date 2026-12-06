@@ -1,0 +1,479 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T21:36:54+00:00",
+  "title": "Design System: juegos six seven",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "oklch(16.8% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(26% 0.000 89.9)",
+          "oklch(37% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(59% 0.000 89.9)",
+          "oklch(70% 0.000 89.9)",
+          "oklch(82% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "charcoal-card": {
+        "role": "neutral",
+        "displayName": "Charcoal Card",
+        "canonical": "oklch(23.1% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(26% 0.000 89.9)",
+          "oklch(37% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(59% 0.000 89.9)",
+          "oklch(70% 0.000 89.9)",
+          "oklch(82% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "charcoal-raised": {
+        "role": "neutral",
+        "displayName": "Charcoal Raised",
+        "canonical": "oklch(27.3% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(26% 0.000 89.9)",
+          "oklch(37% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(59% 0.000 89.9)",
+          "oklch(70% 0.000 89.9)",
+          "oklch(82% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "bone-text": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "oklch(95.8% 0.007 88.6)",
+        "tonalRamp": [
+          "oklch(15% 0.007 88.6)",
+          "oklch(26% 0.007 88.6)",
+          "oklch(37% 0.007 88.6)",
+          "oklch(48% 0.007 88.6)",
+          "oklch(59% 0.007 88.6)",
+          "oklch(70% 0.007 88.6)",
+          "oklch(82% 0.007 88.6)",
+          "oklch(95% 0.007 88.6)"
+        ]
+      },
+      "ash-muted": {
+        "role": "neutral",
+        "displayName": "Ash",
+        "canonical": "oklch(71.6% 0.011 87.5)",
+        "tonalRamp": [
+          "oklch(15% 0.011 87.5)",
+          "oklch(26% 0.011 87.5)",
+          "oklch(37% 0.011 87.5)",
+          "oklch(48% 0.011 87.5)",
+          "oklch(59% 0.011 87.5)",
+          "oklch(70% 0.011 87.5)",
+          "oklch(82% 0.011 87.5)",
+          "oklch(95% 0.011 87.5)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19.6% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(26% 0.000 89.9)",
+          "oklch(37% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(59% 0.000 89.9)",
+          "oklch(70% 0.000 89.9)",
+          "oklch(82% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "lavender": {
+        "role": "primary",
+        "displayName": "Lavender",
+        "canonical": "oklch(81.6% 0.082 298.0)",
+        "tonalRamp": [
+          "oklch(15% 0.082 298.0)",
+          "oklch(26% 0.082 298.0)",
+          "oklch(37% 0.082 298.0)",
+          "oklch(48% 0.082 298.0)",
+          "oklch(59% 0.082 298.0)",
+          "oklch(70% 0.082 298.0)",
+          "oklch(82% 0.082 298.0)",
+          "oklch(95% 0.082 298.0)"
+        ]
+      },
+      "lilac": {
+        "role": "primary",
+        "displayName": "Lilac",
+        "canonical": "oklch(88.1% 0.059 299.3)",
+        "tonalRamp": [
+          "oklch(15% 0.059 299.3)",
+          "oklch(26% 0.059 299.3)",
+          "oklch(37% 0.059 299.3)",
+          "oklch(48% 0.059 299.3)",
+          "oklch(59% 0.059 299.3)",
+          "oklch(70% 0.059 299.3)",
+          "oklch(82% 0.059 299.3)",
+          "oklch(95% 0.059 299.3)"
+        ]
+      },
+      "pistachio": {
+        "role": "secondary",
+        "displayName": "Pistachio",
+        "canonical": "oklch(90.1% 0.077 125.3)",
+        "tonalRamp": [
+          "oklch(15% 0.077 125.3)",
+          "oklch(26% 0.077 125.3)",
+          "oklch(37% 0.077 125.3)",
+          "oklch(48% 0.077 125.3)",
+          "oklch(59% 0.077 125.3)",
+          "oklch(70% 0.077 125.3)",
+          "oklch(82% 0.077 125.3)",
+          "oklch(95% 0.077 125.3)"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky",
+        "canonical": "oklch(86.4% 0.050 247.5)",
+        "tonalRamp": [
+          "oklch(15% 0.050 247.5)",
+          "oklch(26% 0.050 247.5)",
+          "oklch(37% 0.050 247.5)",
+          "oklch(48% 0.050 247.5)",
+          "oklch(59% 0.050 247.5)",
+          "oklch(70% 0.050 247.5)",
+          "oklch(82% 0.050 247.5)",
+          "oklch(95% 0.050 247.5)"
+        ]
+      },
+      "peach": {
+        "role": "tertiary",
+        "displayName": "Peach",
+        "canonical": "oklch(86.6% 0.066 57.8)",
+        "tonalRamp": [
+          "oklch(15% 0.066 57.8)",
+          "oklch(26% 0.066 57.8)",
+          "oklch(37% 0.066 57.8)",
+          "oklch(48% 0.066 57.8)",
+          "oklch(59% 0.066 57.8)",
+          "oklch(70% 0.066 57.8)",
+          "oklch(82% 0.066 57.8)",
+          "oklch(95% 0.066 57.8)"
+        ]
+      },
+      "rose": {
+        "role": "tertiary",
+        "displayName": "Rose",
+        "canonical": "oklch(84.1% 0.068 1.2)",
+        "tonalRamp": [
+          "oklch(15% 0.068 1.2)",
+          "oklch(26% 0.068 1.2)",
+          "oklch(37% 0.068 1.2)",
+          "oklch(48% 0.068 1.2)",
+          "oklch(59% 0.068 1.2)",
+          "oklch(70% 0.068 1.2)",
+          "oklch(82% 0.068 1.2)",
+          "oklch(95% 0.068 1.2)"
+        ]
+      },
+      "butter": {
+        "role": "tertiary",
+        "displayName": "Butter",
+        "canonical": "oklch(90.9% 0.083 97.3)",
+        "tonalRamp": [
+          "oklch(15% 0.083 97.3)",
+          "oklch(26% 0.083 97.3)",
+          "oklch(37% 0.083 97.3)",
+          "oklch(48% 0.083 97.3)",
+          "oklch(59% 0.083 97.3)",
+          "oklch(70% 0.083 97.3)",
+          "oklch(82% 0.083 97.3)",
+          "oklch(95% 0.083 97.3)"
+        ]
+      },
+      "mint": {
+        "role": "tertiary",
+        "displayName": "Mint",
+        "canonical": "oklch(87.4% 0.056 168.9)",
+        "tonalRamp": [
+          "oklch(15% 0.056 168.9)",
+          "oklch(26% 0.056 168.9)",
+          "oklch(37% 0.056 168.9)",
+          "oklch(48% 0.056 168.9)",
+          "oklch(59% 0.056 168.9)",
+          "oklch(70% 0.056 168.9)",
+          "oklch(82% 0.056 168.9)",
+          "oklch(95% 0.056 168.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Wordmark",
+        "purpose": "Hub wordmark only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Sans half of every two-voice screen heading."
+      },
+      "headline-serif": {
+        "displayName": "Headline Serif Line",
+        "purpose": "Pastel serif light second line of headings; inherits the headline size."
+      },
+      "question": {
+        "displayName": "Question",
+        "purpose": "The current question; larger on the TV."
+      },
+      "numeral": {
+        "displayName": "Ledger Numeral",
+        "purpose": "Every count, counter, timer and vote total."
+      },
+      "room-code": {
+        "displayName": "Room Code",
+        "purpose": "The four-digit code on the host lobby."
+      },
+      "challenge": {
+        "displayName": "Dare",
+        "purpose": "Challenge text on the revealed card."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running copy."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Intro copy in ash, max 46ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Pills and field labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "wheel-lift",
+        "value": "0 24px 60px -20px rgba(0, 0, 0, 0.8)",
+        "purpose": "The challenge wheel only."
+      },
+      {
+        "name": "pointer-drop",
+        "value": "drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))",
+        "purpose": "Filter on the wheel pointer only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances, button press, bar fills, reveals."
+      },
+      {
+        "name": "wheel-spin",
+        "value": "transform 5s cubic-bezier(0.12, 0.7, 0.1, 1)",
+        "purpose": "Challenge wheel spin."
+      },
+      {
+        "name": "press",
+        "value": "transform 0.15s scale(0.97)",
+        "purpose": "Button active state."
+      },
+      {
+        "name": "enter",
+        "value": "0.5s, from translateY(6px) scale(0.96) opacity 0",
+        "purpose": "Player tags, vote tick, list rows."
+      },
+      {
+        "name": "reveal",
+        "value": "0.8s, from translateY(14px) blur(6px) opacity 0",
+        "purpose": "Challenge card reveal."
+      },
+      {
+        "name": "rise",
+        "value": "1.1s, from translateY(40%) opacity 0, staggered 0.2s/0.5s/0.9s",
+        "purpose": "Podium steps, third to first."
+      },
+      {
+        "name": "bar-fill",
+        "value": "1s scaleX from 0",
+        "purpose": "Result bars, staggered 80ms per row."
+      },
+      {
+        "name": "aurora",
+        "value": "9s ease-in-out infinite alternate",
+        "purpose": "Podium background washes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "820px"
+      },
+      {
+        "name": "phone-column",
+        "value": "520px"
+      },
+      {
+        "name": "container",
+        "value": "1120px"
+      },
+      {
+        "name": "tv-container",
+        "value": "72rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single forward action on a screen: lavender pill, ink label, trailing arrow.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Empezar <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-btn{font-family:var(--sans);font-weight:600;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .15s var(--ease),background-color .2s;} .ds-btn:active{transform:scale(.97);} .ds-btn:focus-visible{outline:2px solid var(--lavender);outline-offset:3px;} .ds-btn svg{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .ds-btn-primary{background:var(--lavender);color:var(--ink);} .ds-btn-primary:hover{background:var(--lilac);} .ds-btn-primary:disabled{opacity:.38;cursor:default;transform:none;}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Bone pill for non-primary solid actions and the voted/ready state on the phone.",
+      "html": "<button class=\"ds-btn ds-btn-default\">Listo</button>",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-btn{font-family:var(--sans);font-weight:600;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .15s var(--ease),background-color .2s;} .ds-btn:active{transform:scale(.97);} .ds-btn:focus-visible{outline:2px solid var(--lavender);outline-offset:3px;} .ds-btn svg{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .ds-btn-default{background:var(--text);color:var(--ink);} .ds-btn-default:hover{background:#fff;}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action beside a primary, e.g. Volver al inicio.",
+      "html": "<button class=\"ds-btn ds-btn-outline\">Volver al inicio</button>",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-btn{font-family:var(--sans);font-weight:600;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .15s var(--ease),background-color .2s;} .ds-btn:active{transform:scale(.97);} .ds-btn:focus-visible{outline:2px solid var(--lavender);outline-offset:3px;} .ds-btn svg{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .ds-btn-outline{background:transparent;color:var(--text);border-color:rgba(255,255,255,.28);} .ds-btn-outline:hover{background:rgba(255,255,255,.06);}"
+    },
+    {
+      "name": "Code Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Room-code field: raised charcoal, serif light digits, lavender focus border.",
+      "html": "<input class=\"ds-input ds-code\" inputmode=\"numeric\" maxlength=\"4\" placeholder=\"0000\">",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-input{font-family:var(--sans);font-size:1.1rem;font-weight:500;width:100%;min-height:56px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card-2);color:var(--text);caret-color:var(--lavender);} .ds-input::placeholder{color:var(--muted);} .ds-input:focus{outline:none;border-color:var(--lavender);} .ds-code{font-family:var(--serif);font-weight:300;font-size:2.4rem;letter-spacing:.3em;text-align:center;padding-left:calc(18px + .3em);}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "pill",
+      "description": "Brandmark left, status pills right; intensity level pill plus serif counters.",
+      "html": "<div class=\"ds-bar\"><span class=\"ds-brand\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" style=\"fill:#c9b8f2\"><path d=\"M12 1.5c.5 5.6 4.9 10 10.5 10.5-5.6.5-10 4.9-10.5 10.5C11.5 16.9 7.1 12.5 1.5 12 7.1 11.5 11.5 7.1 12 1.5z\"/></svg> juegos six seven</span><span class=\"ds-row\"><span class=\"ds-pill ds-level ds-picante\">Picante</span><span class=\"ds-pill\">Ronda <span class=\"ds-num\">2/5</span></span></span></div>",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);color:var(--text);padding:16px;font-family:var(--sans);} .ds-brand{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.01em;} .ds-row{display:flex;gap:12px;} .ds-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:.9rem;font-weight:500;white-space:nowrap;} .ds-num{font-family:var(--serif);font-weight:300;font-variant-numeric:tabular-nums lining-nums;font-size:1.05em;} .ds-level{border-color:transparent;color:var(--ink);font-weight:600;background:var(--lavender);} .ds-picante{background:var(--rose);}"
+    },
+    {
+      "name": "Intensity Track",
+      "kind": "chip",
+      "refersTo": "track",
+      "description": "Segmented pill track; the selected intensity takes its level color (Suave pistachio, Medio lavender, Picante rose).",
+      "html": "<div class=\"ds-track\" role=\"group\" aria-label=\"Intensidad\"><button class=\"ds-opt\" aria-pressed=\"false\">Suave</button><button class=\"ds-opt\" aria-pressed=\"false\">Medio</button><button class=\"ds-opt ds-on\" aria-pressed=\"true\">Picante</button></div>",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-track{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card-2);} .ds-opt{font-family:var(--sans);font-weight:600;font-size:1rem;min-height:44px;padding:8px 22px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:background-color .2s;} .ds-opt:hover{color:var(--text);} .ds-opt:focus-visible{outline:2px solid var(--lavender);outline-offset:3px;} .ds-on,.ds-on:hover{background:var(--rose);color:var(--ink);}"
+    },
+    {
+      "name": "Mixed Heading with Room Code",
+      "kind": "custom",
+      "refersTo": "headline",
+      "description": "Sans semibold line, lavender serif light line, then the serif light room code.",
+      "html": "<div class=\"ds-head\"><h1 class=\"ds-title\">Únete a la <span class=\"ds-serif\">partida</span></h1><p class=\"ds-code\">7700</p></div>",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-head{background:var(--bg);color:var(--text);padding:24px;font-family:var(--sans);} .ds-title{margin:0;font-size:clamp(2.2rem,5.4vw,4rem);line-height:1.04;letter-spacing:-.03em;font-weight:600;} .ds-serif{display:block;font-family:var(--serif);font-weight:300;letter-spacing:-.02em;color:var(--lavender);} .ds-code{margin:12px 0 0;font-family:var(--serif);font-weight:300;font-variant-numeric:tabular-nums lining-nums;font-size:clamp(5rem,15vw,9.5rem);line-height:.9;letter-spacing:.04em;}"
+    },
+    {
+      "name": "Results Rows",
+      "kind": "card",
+      "refersTo": "result-row-leader",
+      "description": "Charcoal tally rows with identity-color bars; the outright leader turns lavender with ink inverted.",
+      "html": "<div class=\"ds-results\"><div class=\"ds-res ds-top\"><span class=\"ds-lead\">El más votado</span><span class=\"ds-av\" style=\"--c:#c9b8f2\">A</span><span class=\"ds-name\">Ana</span><span class=\"ds-count\">4</span><span class=\"ds-line\"><i style=\"--w:100%\"></i></span></div><div class=\"ds-res\"><span class=\"ds-av\" style=\"--c:#d2e8b0\">B</span><span class=\"ds-name\">Beto</span><span class=\"ds-count\">2</span><span class=\"ds-line\"><i style=\"--w:50%;--c:#d2e8b0\"></i></span></div></div>",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-results{display:grid;gap:10px;background:var(--bg);padding:16px;font-family:var(--sans);} .ds-res{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;padding:14px 18px;border-radius:20px;background:var(--card);color:var(--text);} .ds-name{font-weight:600;font-size:1.1rem;} .ds-count{font-family:var(--serif);font-weight:300;font-size:1.9rem;line-height:1;font-variant-numeric:tabular-nums lining-nums;} .ds-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--ink);font-weight:700;font-size:.85rem;} .ds-line{grid-column:1/-1;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;} .ds-line i{display:block;height:100%;width:var(--w);background:var(--c);border-radius:inherit;} .ds-lead{grid-column:1/-1;font-weight:600;font-size:.9rem;} .ds-top{background:var(--lavender);color:var(--ink);padding:20px;} .ds-top .ds-count{font-size:2.8rem;} .ds-top .ds-av{background:var(--ink);color:var(--lavender);} .ds-top .ds-line{background:rgba(21,21,21,.12);} .ds-top .ds-line i{background:var(--ink);}"
+    },
+    {
+      "name": "Challenge Card",
+      "kind": "card",
+      "refersTo": "card-pastel-pistachio",
+      "description": "Revealed wheel challenge: pistachio card, sans lead, serif name and dare.",
+      "html": "<div class=\"ds-challenge\"><p class=\"ds-who\"><span class=\"ds-lead\">Reto para</span> <span class=\"ds-n\">Beto</span></p><p class=\"ds-what\">Imita a alguien del grupo hasta que adivinen quién es.</p></div>",
+      "css": ":host{--bg:#0f0f0f;--card:#1d1d1d;--card-2:#272727;--line:rgba(255,255,255,0.09);--text:#f3f1ec;--muted:#a6a39c;--ink:#151515;--lavender:#c9b8f2;--lilac:#ddd0fa;--pistachio:#d2e8b0;--rose:#f2b9c8;--sky:#b9d6f2;--peach:#f5c9a9;--serif:'Source Serif 4',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(0.16,1,0.3,1);} .ds-challenge{display:grid;gap:12px;background:var(--pistachio);color:var(--ink);border-radius:24px;padding:28px;} .ds-challenge p{margin:0;} .ds-who{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;} .ds-lead{font-family:var(--sans);font-weight:600;letter-spacing:-.03em;} .ds-n{font-family:var(--serif);font-weight:300;letter-spacing:-.02em;} .ds-what{font-family:var(--serif);font-weight:400;font-size:clamp(1.4rem,3vw,2rem);line-height:1.2;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Pastel Ledger After Dark",
+    "overview": "A party game wearing the clothes of a premium dark banking app. The room is a near-black ground with charcoal cards laid on it like account tiles; nothing glows, nothing is neon. Color arrives only as soft pastel fills, and when it arrives it means something: the leader of a vote, the revealed challenge, the selected setting, the player's own identity dot. The calm is deliberate, so the podium's confetti and sparkles land as a real payoff instead of more noise.\n\nTwo voices share every heading. A Plus Jakarta Sans semibold line states the plain part; a Source Serif 4 light line, tinted pastel, finishes the thought. Every number that matters (room code, timer, vote counts, round and question counters, podium votes) is set in serif light with tabular lining figures, the way a statement shows a balance.\n\nThe same stylesheet serves two very different distances. The host screen (TV, read from across the room) scales its root font size with the viewport and enlarges question, timer and counts; the phone narrows to a 520px column with one large action at a time.",
+    "keyCharacteristics": [
+      "Near-black ground, charcoal cards at a generous 24px radius, hairline borders only where an edge must read.",
+      "Pastel fills always take ink-dark text; pastel never appears as a thin line or as text on pastel.",
+      "Mixed headings: sans semibold line, then serif light line in lavender or pistachio.",
+      "Serif light, tabular numerals for every count.",
+      "Pill geometry for every control: buttons, chips, tracks, player tags, progress bars.",
+      "Drawn line icons on a 24px grid plus one filled four-point sparkle mark; no emoji in the chrome.",
+      "Motion is soft and out-expo; celebration is pastel-only and switches off under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Fill Means Something Rule",
+        "body": "A pastel fill marks state or identity (leader, selected, revealed, intensity, player). Never use a pastel fill as decoration on a surface that carries no meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink On Pastel Rule",
+        "body": "Text on any pastel is ink, never white or bone. Pastels on the dark ground appear as fills, icon tints and serif heading lines, never as small body text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Identity Cycle Rule",
+        "body": "Players and wheel slices take pastels in a fixed order: lavender, pistachio, sky, peach, rose, butter, mint, lilac. A player keeps the same color everywhere: avatar, result bar, vote option.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voice Heading Rule",
+        "body": "A screen heading is a sans semibold phrase followed by a serif light phrase in a pastel tint. Do not set an entire heading in serif, and do not tint the sans half.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ledger Numeral Rule",
+        "body": "Any number a player reads as a score, count, code or countdown is serif light with tabular lining figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal Step Rule",
+        "body": "To set something apart, step it one tone up (card to raised) or give it a pastel fill. Do not add a shadow to a card or a row.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Party Glow Exception",
+        "body": "Only the podium (`body.party`) gets atmosphere: three soft radial washes of lavender, pistachio and peach at 16 to 22% opacity that drift and hue-shift on a 9s loop behind the content.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put ink (`#151515`) text on every pastel fill, and ink at 66% for secondary text on pastel.",
+      "Do write headings as a sans semibold phrase followed by a serif light phrase in lavender or pistachio.",
+      "Do set every score, count, code and countdown in Source Serif 4 light with tabular lining figures.",
+      "Do make every control a full pill, and give each screen exactly one lavender primary action.",
+      "Do separate surfaces by tone (ground, card, raised) before reaching for anything else.",
+      "Do give each player one identity pastel from the fixed cycle and reuse it on every surface.",
+      "Do use the out-expo curve (`cubic-bezier(0.16, 1, 0.3, 1)`) for entrances and presses, and gate every loop and celebration behind reduced motion.",
+      "Do scale up for the TV through the root font size, not by restyling components."
+    ],
+    "donts": [
+      "Don't use neon, saturated or glowing color; the pastels are the only chroma.",
+      "Don't put emoji in the chrome; use the line icon set or the four-point sparkle.",
+      "Don't shadow cards, rows or buttons; shadows belong to the wheel and its pointer.",
+      "Don't use a pastel fill without a meaning behind it.",
+      "Don't set body copy or small labels in the serif; the serif is for heading second lines, numerals and the dare text.",
+      "Don't show white or bone text on a pastel fill."
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>¿Quién es más probable? · juegos six seven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="phone">
+  <main>
+    <section id="join">
+      <div class="topbar"><span class="brandmark"><span data-icon="sparkle"></span> juegos six seven</span></div>
+      <h1 class="title">Entra a <span class="serif tint-lavender">la partida</span></h1>
+      <p id="join-msg" class="lede" style="margin-top:12px">Escribe el código que aparece en la pantalla y cómo quieres que te vean los demás.</p>
+      <form class="card join-card" id="join-form" novalidate>
+        <label for="code">Código de la sala</label>
+        <input id="code" class="code-input" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="off" placeholder="0000" required>
+        <label for="name" style="margin-top:8px">Tu nombre</label>
+        <input id="name" maxlength="20" autocomplete="nickname" placeholder="¿Cómo te dicen?" required>
+        <p class="error" id="error" role="alert"></p>
+        <button class="big primary block">Entrar <span data-icon="arrow"></span></button>
+      </form>
+    </section>
+    <section id="game" class="hidden" aria-live="polite"></section>
+  </main>
+
+  <script src="/vendor/confetti.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    const joinEl = $('#join'), view = $('#game');
+    let session = JSON.parse(localStorage.getItem('player') || 'null');
+    let pendingName = '';
+    const urlCode = new URLSearchParams(location.search).get('code');
+    if (urlCode) {
+      if (session && session.code !== urlCode) session = null; // scanned a different room
+      $('#code').value = urlCode;
+    }
+    if (session) $('#name').value = session.name;
+
+    const api = connect((api) => {
+      if (session) api.send({ t: 'join', code: session.code, name: session.name, playerId: session.playerId });
+    }, onMsg);
+
+    $('#join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = $('#code').value.trim();
+      pendingName = $('#name').value.trim();
+      if (!/^\d{4}$/.test(code)) return ($('#error').textContent = 'El código tiene 4 números. Lo ves en la pantalla grande.');
+      if (!pendingName) return ($('#error').textContent = 'Escribe tu nombre para que te puedan votar.');
+      $('#error').textContent = '';
+      api.send({ t: 'join', code, name: pendingName });
+    });
+
+    function showJoin(msg) {
+      session = null;
+      localStorage.removeItem('player');
+      stopTimer(); stopParty(); forceRerender();
+      view.classList.add('hidden');
+      joinEl.classList.remove('hidden');
+      if (msg) $('#join-msg').textContent = msg;
+    }
+
+    function onMsg(m) {
+      if (m.t === 'joined') {
+        session = { code: m.code, playerId: m.playerId, name: session?.name || pendingName };
+        localStorage.setItem('player', JSON.stringify(session));
+      } else if (m.t === 'error') {
+        if (session) showJoin(); // auto-rejoin failed (room gone): back to the form
+        $('#error').textContent = m.msg === 'Sala no encontrada' ? 'No encontramos esa sala. Revisa el código en la pantalla.' : m.msg;
+      } else if (m.t === 'closed') {
+        showJoin('La sala se cerró. ¡Gracias por jugar! Escribe un código nuevo para entrar a otra.');
+      } else if (m.t === 'state' && session) {
+        joinEl.classList.add('hidden');
+        view.classList.remove('hidden');
+        render(m.state);
+      }
+    }
+
+    view.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      if (b.dataset.act === 'vote') api.send({ t: 'vote', target: b.dataset.id });
+      if (b.dataset.act === 'next') api.send({ t: 'next' });
+    });
+
+    function render(s) {
+      const me = session.playerId;
+      if (s.phase !== 'podium') stopParty();
+      if (s.phase !== 'question') stopTimer();
+      const key = s.phase + s.questionNumber;
+      const online = s.players.filter((p) => p.connected).length;
+      const bar = `<div class="topbar"><span class="brandmark">${icon('sparkle')} ${esc(session.name)}</span>
+        ${s.questionNumber ? `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>` : `<span class="pill">Sala <span class="num">${s.code}</span></span>`}</div>`;
+      const next = () => s.nexts.includes(me)
+        ? `<div class="advance"><button class="big block" disabled>${icon('check')} Listo</button><p class="muted">${nextsText(s)}</p></div>`
+        : `<div class="advance"><button class="big primary block" data-act="next">Siguiente ${icon('arrow')}</button><p class="muted">${nextsText(s)}</p></div>`;
+
+      if (s.phase === 'lobby') {
+        renderView(view, key, `${bar}
+          <h1 class="title">Ya estás <span class="serif tint-pistachio">dentro</span></h1>
+          <p class="lede" style="margin:12px 0 24px">Mira la pantalla grande. El juego empieza cuando el anfitrión toque Empezar.</p>
+          <p class="row" style="gap:10px;margin-bottom:20px" data-part="level"></p>
+          <div class="players" data-part="players"></div>
+          <p class="waiting" style="margin-top:24px">Esperando a los demás<span class="dots"></span></p>`,
+          { players: playersHTML(s), level: `Intensidad ${levelPill(s)} <span class="muted">${esc(levelOf(s).hint)}</span>` });
+      } else if (s.phase === 'question') {
+        const fresh = renderView(view, key, `${bar}
+          ${questionHTML(s)}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div data-part="vote"></div>`, {
+          vote: s.voted.includes(me)
+            ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2>
+                <p class="muted">${s.voted.length} de ${online} ya votaron</p></div>`
+            : `<div class="options">${s.players.map((p) =>
+                `<button class="option" data-act="vote" data-id="${p.id}">
+                  <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+                  <span class="grow">${esc(p.name)}${p.id === me ? ' <span class="you">(tú)</span>' : ''}</span>${icon('chevron')}
+                </button>`).join('')}</div>`
+        });
+        if (fresh) startTimer(s.remainingMs);
+      } else if (s.phase === 'results') {
+        const fresh = renderView(view, key, `${bar}
+          <div class="q-small">${questionHTML(s)}</div>
+          ${resultsHTML(s)}<div data-part="next"></div>`, { next: next() });
+        if (fresh && s.tally[0]?.id === me && s.tally[0].count > (s.tally[1]?.count ?? 0)) setTimeout(() => $('.results') && burst({ particleCount: 60, origin: { y: 0.3 } }), 800);
+      } else if (s.phase === 'wheel') {
+        const mine = s.wheel.victimId === me;
+        const fresh = renderView(view, key, `${bar}
+          <h1 class="title" style="margin-bottom:20px">${mine ? `¡Te toca <span class="serif tint-pistachio">a ti!</span>` : `Ruleta <span class="serif tint-pistachio">de retos</span>`}</h1>
+          ${wheelHTML(s)}
+          <div id="challenge" style="margin:24px 0 16px">${challengePending(s)}</div>
+          <div data-part="next"></div>`, { next: next() });
+        if (fresh) spinWheel(s, '#challenge');
+      } else if (s.phase === 'podium') {
+        const place = s.podium.findIndex((p) => p.id === me);
+        const fresh = renderView(view, key, `${bar}${podiumHTML(s)}
+          <p class="waiting center">${place >= 0 ? `Quedaste en el lugar <span class="num" style="color:var(--text);font-size:1.3em">${place + 1}</span>. ` : ''}El anfitrión puede iniciar otra partida<span class="dots"></span></p>`);
+        if (fresh) celebrate();
+      }
+    }
+  </script>
+</body>
+</html>

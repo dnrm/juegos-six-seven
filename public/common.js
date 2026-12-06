@@ -1,0 +1,234 @@
+// Shared by the host screen (index.html) and phones (play.html).
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PASTELS = ['#c9b8f2', '#d2e8b0', '#b9d6f2', '#f5c9a9', '#f2b9c8', '#f0e2a2', '#b2e2cf', '#ddd0fa'];
+const colorOf = (players, id) => PASTELS[Math.max(0, players.findIndex((p) => p.id === id)) % PASTELS.length];
+const initial = (name) => esc([...name.trim()][0]?.toUpperCase() || '?');
+
+// Line icons (Lucide-style paths, 24px grid) + the four-point sparkle mark.
+const ICONS = {
+  sparkle: '<path class="fill" d="M12 1.5c.5 5.6 4.9 10 10.5 10.5-5.6.5-10 4.9-10.5 10.5C11.5 16.9 7.1 12.5 1.5 12 7.1 11.5 11.5 7.1 12 1.5z"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  chevron: '<path d="M9 6l6 6-6 6"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  again: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.8 3 2.5 3.5 5.2"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'
+};
+const icon = (name) => {
+  const svg = ICONS[name];
+  const filled = svg.includes('class="fill"');
+  return `<svg class="icon${filled ? ' fill' : ''}" viewBox="0 0 24 24" aria-hidden="true">${svg.replace(' class="fill"', '')}</svg>`;
+};
+
+// Static markup: <span data-icon="name"></span> becomes the svg.
+document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
+
+// WebSocket with auto-reconnect; onOpen runs on every (re)connect so callers can rejoin.
+function connect(onOpen, onMsg) {
+  let ws;
+  const api = { send: (m) => ws?.readyState === 1 && ws.send(JSON.stringify(m)) };
+  (function open() {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+    ws.onopen = () => onOpen(api);
+    ws.onmessage = (e) => onMsg(JSON.parse(e.data), api);
+    ws.onclose = () => setTimeout(open, 1000);
+  })();
+  return api;
+}
+
+// Full re-render only when `key` changes; otherwise refresh the [data-part] slots.
+// Keeps animations (wheel spin, bars) from restarting on every vote/next press.
+let lastKey = null;
+function renderView(view, key, full, parts = {}) {
+  const fresh = key !== lastKey;
+  if (fresh) {
+    view.innerHTML = full;
+    lastKey = key;
+  }
+  for (const [name, html] of Object.entries(parts)) {
+    const el = view.querySelector(`[data-part="${name}"]`);
+    if (el && el.innerHTML !== html) el.innerHTML = html;
+  }
+  return fresh;
+}
+const forceRerender = () => { lastKey = null; };
+
+// Countdown, driven by the server's remainingMs (avoids clock skew between devices).
+let timerInt;
+function startTimer(remainingMs, total = 30000) {
+  clearInterval(timerInt);
+  const end = Date.now() + remainingMs;
+  const tick = () => {
+    const left = Math.max(0, end - Date.now());
+    const t = $('.timer'), f = $('.bar-fill');
+    if (t) {
+      t.textContent = Math.ceil(left / 1000);
+      t.classList.toggle('low', left < 6000);
+      f?.parentElement.classList.toggle('low-bar', left < 6000);
+    }
+    if (f) f.style.transform = `scaleX(${left / total})`;
+    if (!left) clearInterval(timerInt);
+  };
+  tick();
+  timerInt = setInterval(tick, 200);
+}
+const stopTimer = () => clearInterval(timerInt);
+
+// "¿Quién es más probable" in sans, the rest in pastel serif: the reference's mixed heading.
+const questionHTML = (s) => `<h1 class="q-title">¿Quién es más probable <span class="serif">que ${esc(s.question)}?</span></h1>`;
+const levelOf = (s) => s.intensities.find((l) => l.id === s.intensity);
+const levelPill = (s) => `<span class="pill level lvl-${s.intensity}">${esc(levelOf(s).label)}</span>`;
+const topbar = (s, extra = '') => `<div class="topbar">
+    <span class="brandmark">${icon('sparkle')} juegos six seven</span>
+    <span class="row">${extra}${s.questionNumber ? `${levelPill(s)}` : ''}${s.questionNumber ? `<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
+      <span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>` : ''}</span>
+  </div>`;
+
+const playersHTML = (s, done = []) => s.players.map((p) =>
+  `<span class="player ${p.connected ? '' : 'off'} ${done.includes(p.id) ? 'done' : ''}">
+    <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>${esc(p.name)}<span class="check">${icon('check')}</span>
+  </span>`).join('');
+
+function resultsHTML(s) {
+  const max = Math.max(1, ...s.tally.map((r) => r.count));
+  return `<div class="results">${s.tally.map((r, i) => {
+    const top = i === 0 && r.count > (s.tally[1]?.count ?? 0); // no crown on a tie
+    return `<div class="res ${top ? 'top' : ''}" style="animation-delay:${i * 0.08}s">
+      ${top ? `<span class="lead-tag">${icon('crown')} El más votado</span>` : ''}
+      <span class="avatar" style="--c:${colorOf(s.players, r.id)}">${initial(r.name)}</span>
+      <span class="name">${esc(r.name)}</span>
+      <span class="count num">${r.count}</span>
+      <span class="line"><i style="--w:${(r.count / max) * 100}%;--c:${colorOf(s.players, r.id)}"></i></span>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+const advanceHTML = (s, button) => `<div class="advance">${button}
+  <p class="muted" data-part="nexts">${nextsText(s)}</p></div>`;
+const nextsText = (s) => `${s.nexts.length} de ${s.needed} listos para seguir`;
+
+function wheelHTML(s) {
+  const n = s.challenges.length, slice = 360 / n;
+  const grad = s.challenges.map((_, i) => `${PASTELS[i % PASTELS.length]} ${i * slice}deg ${(i + 1) * slice}deg`).join(',');
+  const labels = s.challenges.map((c, i) =>
+    `<div class="label" style="--a:${i * slice + slice / 2}deg"><span>${esc(c.label)}</span></div>`).join('');
+  return `<div class="wheel-wrap">
+      <svg class="pointer" viewBox="0 0 28 34" aria-hidden="true"><path d="M2 2h24L14 32z" fill="currentColor" stroke="#0f0f0f" stroke-width="2" stroke-linejoin="round"/></svg>
+      <div class="wheel" style="background:conic-gradient(${grad})">${labels}</div>
+      <div class="hub-dot">${icon('sparkle')}</div>
+    </div>`;
+}
+
+const challengePending = (s) => `<div class="card challenge waiting-card">
+    <p class="who num" style="color:var(--text)">${esc(s.wheel.victimName)}</p>
+    <p class="waiting">Girando<span class="dots"></span></p>
+  </div>`;
+const challengeCard = (s) => {
+  const c = s.challenges[s.wheel.challengeIndex];
+  return `<div class="card pastel pistachio challenge reveal-in">
+    <p class="who"><span class="who-lead">Reto para</span> <span class="num">${esc(s.wheel.victimName)}</span></p>
+    <p class="what">${esc(c.text)}</p>
+  </div>`;
+};
+
+// Every screen spins to the same server-chosen slice, then reveals the challenge.
+function spinWheel(s, slot) {
+  const n = s.challenges.length, slice = 360 / n, i = s.wheel.challengeIndex;
+  const wheel = $('.wheel');
+  const target = 360 * 6 + (360 - (i * slice + slice / 2));
+  requestAnimationFrame(() => requestAnimationFrame(() => { wheel.style.transform = `rotate(${target}deg)`; }));
+  setTimeout(() => {
+    const el = $(slot);
+    if (!el) return;
+    el.innerHTML = challengeCard(s);
+    burst();
+    sparkles(16);
+  }, 5200);
+}
+
+// Pastel "metals": disc and ribbon contrast with the step behind them; ink numerals.
+const MEDALS = { 1: ['#f0e2a2', '#f2b9c8'], 2: ['#e4e1ee', '#c9b8f2'], 3: ['#f5c9a9', '#b2e2cf'] };
+const medal = (place) => {
+  const [disc, ribbon] = MEDALS[place];
+  return `<svg class="medal" viewBox="0 0 64 72" aria-label="Medalla de ${place}° lugar" role="img">
+  <path d="M18 2h12l6 22H24zM34 2h12l-6 22h-12z" fill="${ribbon}" stroke="#151515" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="44" r="24" fill="${disc}" stroke="#151515" stroke-width="1.5"/>
+  <circle cx="32" cy="44" r="18" fill="none" stroke="#151515" stroke-opacity=".35" stroke-width="1.5"/>
+  <text x="32" y="52.5" text-anchor="middle" font-family="Source Serif 4, Georgia, serif" font-size="24" font-weight="400" fill="#151515">${place}</text>
+</svg>`;
+};
+
+function podiumHTML(s) {
+  const [a, b, c, ...rest] = s.podium;
+  const plural = (n) => `voto${n === 1 ? '' : 's'}`;
+  const step = (p, cls, place) => p ? `<div class="step ${cls}">
+      ${medal(place)}
+      <div><div class="pname">${esc(p.name)}</div></div>
+      <div class="votes">${p.votes}<small>${plural(p.votes)}</small></div>
+    </div>` : '';
+  return `<div class="podium-head">
+      <h1 class="title">¡${esc(a?.name || '')} es <span class="serif tint-lavender">el más probable!</span></h1>
+    </div>
+    <div class="podium">${step(b, 'p2', 2)}${step(a, 'p1', 1)}${step(c, 'p3', 3)}</div>
+    <ol class="rest">${rest.map((p, i) => `<li><span class="place">${i + 4}</span>
+      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+      <span class="grow">${esc(p.name)}</span><span class="num">${p.votes}</span></li>`).join('')}</ol>`;
+}
+
+// Celebration (canvas-confetti is window.confetti), all in the pastel palette.
+const confettiOpts = { colors: PASTELS, disableForReducedMotion: true };
+function burst(opts = {}) {
+  window.confetti?.({ particleCount: 120, spread: 90, origin: { y: 0.6 }, ...confettiOpts, ...opts });
+}
+let sparkleTimers = [];
+function sparkles(count = 30) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < count; i++) {
+    sparkleTimers.push(setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'sparkle';
+      el.innerHTML = icon('sparkle');
+      el.style.left = Math.random() * 96 + 'vw';
+      el.style.top = Math.random() * 90 + 'vh';
+      el.style.setProperty('--s', 14 + Math.random() * 34 + 'px');
+      el.style.setProperty('--d', 1.1 + Math.random() * 1.4 + 's');
+      el.style.setProperty('--c', PASTELS[i % PASTELS.length]);
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }, i * 80));
+  }
+}
+let partyInt;
+// 8s barrage, then an ambient loop for as long as the podium stays up.
+function celebrate() {
+  document.body.classList.add('party');
+  const end = Date.now() + 8000;
+  let lastAmbient = 0;
+  clearInterval(partyInt);
+  partyInt = setInterval(() => {
+    const c = window.confetti;
+    if (!c) return;
+    if (Date.now() > end) {
+      if (Date.now() - lastAmbient < 1500) return;
+      lastAmbient = Date.now();
+      sparkles(6);
+      return c({ particleCount: 40, spread: 360, startVelocity: 22, origin: { x: 0.1 + Math.random() * 0.8, y: Math.random() * 0.4 }, shapes: ['star'], ...confettiOpts });
+    }
+    c({ particleCount: 10, angle: 60, spread: 65, origin: { x: 0, y: 0.75 }, ...confettiOpts });
+    c({ particleCount: 10, angle: 120, spread: 65, origin: { x: 1, y: 0.75 }, ...confettiOpts });
+    if (Math.random() < 0.12) c({ particleCount: 70, spread: 360, startVelocity: 30, origin: { x: Math.random(), y: Math.random() * 0.45 }, shapes: ['star'], ...confettiOpts });
+  }, 130);
+  sparkles(50);
+}
+function stopParty() {
+  if (!document.body.classList.contains('party')) return; // only tear down a running podium party
+  clearInterval(partyInt);
+  window.confetti?.reset();
+  sparkleTimers.forEach(clearTimeout);
+  sparkleTimers = [];
+  document.querySelectorAll('.sparkle').forEach((el) => el.remove());
+  document.body.classList.remove('party');
+}
