@@ -88,6 +88,59 @@
             <button class="primary" data-act="create" data-game="worst">Crear sala <span data-icon="arrow"></span></button>
           </div>
         </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Todos tienen “Playa”. Uno tiene “Alberca”.</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Impostor</h2>
+            <p class="muted">Todos reciben la misma palabra secreta, menos uno que tiene una parecida. Descríbanla sin decirla y voten a quién expulsar.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="impostor">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Una opinión impopular sobre la Navidad</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Opinión impopular</h2>
+            <p class="muted">Cada quien escribe una opinión impopular en anonimato. Adivinen de quién es y voten si están de acuerdo.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="opinion">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Valeria, 29, chef, ama los perros…</p>
+            <p class="flag-line" style="font-size:1rem;justify-self:start"><span data-icon="flag"></span> pero colecciona uñas de sus ex</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Red Flag</h2>
+            <p class="muted">Inventen perfiles de citas y pónganle una red flag al de alguien más. El autor defiende a su cita y el resto decide si saldría con ella.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="redflag">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Dibuja a un amigo de memoria. ¿Quién es?</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Retrato hablado</h2>
+            <p class="muted">A cada quien le toca dibujar en secreto a alguien del grupo desde su celular. Los demás adivinan a quién retrataron.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="sketch">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
       </div>
       <p class="muted" style="margin-top:20px">Más juegos muy pronto.</p>
     </section>
@@ -152,11 +205,16 @@
       else api.send({ t: act }); // start, next, again
     });
 
+    const ROUND_HINTS = {
+      probable: 'rondas de 3 preguntas', census: 'rondas, una pregunta cada una', duel: 'rondas, dos frases por jugador',
+      excuse: 'rondas, una situación cada una', worst: 'rondas, una situación cada una', impostor: 'rondas, una palabra secreta cada una',
+      opinion: 'rondas, una opinión por jugador', redflag: 'rondas, un perfil por jugador', sketch: 'rondas, un retrato por jugador'
+    };
+
     function render(s) {
       if (s.phase !== 'podium') stopParty();
       if (!s.remainingMs) stopTimer(); // timed phases keep their countdown across partial updates
-      const census = s.game === 'census';
-      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.matchup?.index || '');
+      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.matchup?.index || '') + (s.date?.index || '') + (s.sketch?.index || '');
       const online = s.players.filter((p) => p.connected).length;
       const roomPill = `<span class="pill">Sala <span class="num">${s.code}</span></span>`;
       const next = advanceHTML(s, `<button class="big primary" data-act="next">Siguiente ${icon('arrow')}</button>`);
@@ -175,18 +233,18 @@
                 <p class="muted">O entra a <strong style="color:var(--text);font-weight:600">${esc(location.host)}/play.html</strong> y escribe el código</p>
               </div>
               <div class="players" data-part="players"></div>
-              <div class="row" style="gap:16px">
+              ${s.settings.includes('intensity') ? `<div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Intensidad de las preguntas" data-part="intensity"></div>
                 <span class="muted" data-part="intensityHint"></span>
-              </div>
+              </div>` : ''}
               <div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Número de rondas" data-part="rounds"></div>
-                <span class="muted">${census ? 'rondas, una pregunta cada una' : s.game === 'duel' ? 'rondas, dos frases por jugador' : ['excuse', 'worst'].includes(s.game) ? 'rondas, una situación cada una' : 'rondas de 3 preguntas'}</span>
+                <span class="muted">${ROUND_HINTS[s.game]}</span>
               </div>
-              <div class="row" style="gap:16px">
+              ${s.settings.includes('source') ? `<div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Origen de las preguntas" data-part="source"></div>
                 <span class="muted" data-part="sourceHint"></span>
-              </div>
+              </div>` : ''}
               <div data-part="start"></div>
             </div>
           </div>`, {
@@ -206,7 +264,7 @@
         const fresh = renderView(view, key, `
           ${topbar(s, roomPill)}
           ${censusQuestionHTML(s)}
-          <p class="lede" style="margin-top:16px">Respondan en secreto desde su celular.</p>
+          <p class="lede" style="margin-top:16px">${s.game === 'opinion' ? 'Escriban su opinión impopular en secreto desde su celular.' : 'Respondan en secreto desde su celular.'}</p>
           <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
           <div class="bar-track"><div class="bar-fill"></div></div>
           <div class="row" style="margin-top:28px;justify-content:space-between">
@@ -224,7 +282,7 @@
           ${anonHTML(s)}
           <div class="bar-track" style="margin-top:16px"><div class="bar-fill"></div></div>
           ${tilesHTML(s)}
-          <p class="muted center" data-part="guessed"></p>`, { guessed: guessedText(s) });
+          <p class="muted center" data-part="guessed"></p>`, { guessed: s.game === 'opinion' ? `${guessedText(s)} · ¿de quién es y están de acuerdo?` : guessedText(s) });
         if (fresh) startTimer(s.remainingMs, s.durationMs);
       } else if (s.phase === 'reveal') {
         const fresh = renderView(view, key, `
@@ -297,6 +355,133 @@
           ${ballotHTML(s)}
           ${next}`, { nexts: nextsText(s) });
         if (fresh && s.entries.some((e) => e.top)) setTimeout(() => $('.ballot') && burst({ particleCount: 80, origin: { y: 0.4 } }), 500);
+      } else if (s.phase === 'describe') {
+        const alive = s.players.filter((p) => s.alive.includes(p.id));
+        const live = alive.filter((p) => p.connected).length;
+        renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Describan <span class="serif">su palabra secreta</span></h1>
+          <p class="lede" style="margin-top:16px">Den una pista en voz alta, en el orden que quieran, sin decir la palabra. Uno de ustedes tiene una palabra distinta y no lo sabe. Cuando hables, toca «Ya pasé».</p>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="passed"></span>
+          </div>`, {
+          players: playersHTML(s, s.passed, s.players.filter((p) => !s.alive.includes(p.id)).map((p) => p.id)),
+          passed: `<span class="num">${s.passed.length}/${live}</span> ya pasaron`
+        });
+      } else if (s.phase === 'accuse') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">¿Quién es <span class="serif">el impostor?</span></h1>
+          <p class="lede" style="margin-top:16px">Voten desde su celular. El más votado sale del juego.</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="voted"></span>
+          </div>`, {
+          players: playersHTML(s, s.voted, s.players.filter((p) => !s.alive.includes(p.id)).map((p) => p.id)),
+          voted: `<span class="num">${s.voted.length}/${s.voters}</span> votaron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'kicked') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          ${kickedHTML(s)}
+          ${next}`, { nexts: nextsText(s) });
+        if (fresh && s.kicked.over) setTimeout(() => burst({ particleCount: 90, origin: { y: 0.4 } }), 400);
+      } else if (s.phase === 'profile') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Crea el perfil de citas de <span class="serif">${esc(s.question)}</span></h1>
+          <p class="lede" style="margin-top:16px">Escríbanlo en su celular: nombre, edad y lo que busca. Que suene irresistible.</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="written"></span>
+          </div>`, {
+          players: playersHTML(s, s.written),
+          written: `<span class="num">${s.written.length}/${online}</span> escribieron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'flag') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Ahora, <span class="serif">una red flag</span></h1>
+          <p class="lede" style="margin-top:16px">A cada quien le tocó el perfil de alguien más. Escríbanle su peor secreto.</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="written"></span>
+          </div>`, {
+          players: playersHTML(s, s.written),
+          written: `<span class="num">${s.written.length}/${s.writers}</span> escribieron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'defend') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">${esc(s.date.authorName)}, <span class="serif">defiende a tu cita</span></h1>
+          ${dateHTML(s)}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos para convencerlos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>`);
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'swipe') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">¿Saldrían <span class="serif">con esta persona?</span></h1>
+          ${dateHTML(s)}
+          <div class="bar-track" style="margin-top:20px"><div class="bar-fill"></div></div>
+          <p class="muted center" style="margin-top:16px" data-part="voted"></p>`,
+          { voted: `<span class="num">${s.swiped.length}</span> de <span class="num">${s.voters}</span> decidieron` });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'match') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">${s.result.match ? '¡Match!' : 'Nadie quiere'} <span class="serif">con la cita de ${esc(s.date.authorName)}</span></h1>
+          ${dateHTML(s)}
+          ${matchHTML(s)}
+          ${next}`, { nexts: nextsText(s) });
+        if (fresh && s.result.match) setTimeout(() => burst({ particleCount: 80, origin: { y: 0.4 } }), 400);
+      } else if (s.phase === 'sketch') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Dibujen <span class="serif">de memoria</span></h1>
+          <p class="lede" style="margin-top:16px">A cada quien le tocó retratar en secreto a alguien del grupo. Nada de quedarse mirando.</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="drawn"></span>
+          </div>`, {
+          players: playersHTML(s, s.drawn),
+          drawn: `<span class="num">${s.drawn.length}/${s.artists}</span> terminaron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'lineup') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">¿A quién <span class="serif">dibujaron?</span></h1>
+          ${sketchImgHTML(s)}
+          <div class="bar-track" style="margin-top:16px"><div class="bar-fill"></div></div>
+          ${tilesHTML(s)}
+          <p class="muted center" data-part="guessed"></p>`, { guessed: guessedText(s) });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'witness') {
+        const r = s.reveal, name = (id) => esc(s.players.find((p) => p.id === id)?.name || '');
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Es <span class="serif">${esc(r.subjectName)}</span></h1>
+          ${sketchImgHTML(s)}
+          ${tilesHTML(s, r.subjectId)}
+          <div class="row center reveal-sum">
+            <span class="pill">Retrato de ${esc(r.artistName)} <span class="num">+${r.correct.length * s.points.artist}</span></span>
+            ${r.correct.length ? `<span class="pill gain">${icon('check')} ${r.correct.map(name).join(', ')} <span class="num">+${s.points.correct}</span></span>` : '<span class="pill">Nadie lo reconoció</span>'}
+          </div>
+          ${next}`, { nexts: nextsText(s) });
+        if (fresh && r.correct.length) setTimeout(() => burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
       } else if (s.phase === 'question') {
         const fresh = renderView(view, key, `
           ${topbar(s, roomPill)}

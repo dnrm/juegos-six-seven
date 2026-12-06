@@ -328,6 +328,34 @@ const WORST_CHATS = {
   ]
 };
 
+// Impostor: [word, similar word]. Each round one side goes to everyone, the other to the impostor.
+const WORD_PAIRS = [
+  ['Playa', 'Alberca'], ['Café', 'Té'], ['Perro', 'Lobo'], ['Pizza', 'Hamburguesa'], ['Avión', 'Helicóptero'],
+  ['Guitarra', 'Violín'], ['Doctor', 'Enfermero'], ['Cine', 'Teatro'], ['Leche', 'Yogur'], ['Sol', 'Luna'],
+  ['Montaña', 'Volcán'], ['Tren', 'Metro'], ['Taco', 'Burrito'], ['Gato', 'Tigre'], ['Lápiz', 'Pluma'],
+  ['Cerveza', 'Vino'], ['Navidad', 'Año Nuevo'], ['Bicicleta', 'Patineta'], ['Libro', 'Revista'], ['Fútbol', 'Basquetbol'],
+  ['Zapato', 'Sandalia'], ['Chocolate', 'Dulce de leche'], ['Hospital', 'Farmacia'], ['Boda', 'Bautizo'], ['Mar', 'Lago'],
+  ['Policía', 'Bombero'], ['Manzana', 'Pera'], ['Celular', 'Tablet'], ['Netflix', 'YouTube'], ['Almohada', 'Cobija'],
+  ['Mariachi', 'Banda'], ['Tequila', 'Mezcal'], ['Paraguas', 'Impermeable'], ['Gimnasio', 'Spa'], ['Cumpleaños', 'Graduación'],
+  ['Ajedrez', 'Damas chinas'], ['Fantasma', 'Zombi'], ['Escuela', 'Universidad'], ['Supermercado', 'Mercado'], ['Elote', 'Esquite'],
+  ['Torta', 'Sándwich'], ['Delfín', 'Tiburón'], ['Karaoke', 'Concierto'], ['Uber', 'Taxi'], ['Instagram', 'TikTok'],
+  ['Tatuaje', 'Piercing'], ['Hielo', 'Nieve'], ['Sofá', 'Cama'], ['Pirata', 'Vaquero'], ['Rey', 'Presidente']
+];
+
+// Opinión impopular: "Una opinión impopular sobre ___".
+const OPINION_TOPICS = {
+  suave: ['la comida', 'las películas', 'la música', 'los animales', 'las vacaciones', 'los deportes', 'la Navidad', 'el café', 'la escuela', 'las series', 'los videojuegos', 'el clima'],
+  medio: ['el trabajo', 'las redes sociales', 'las bodas', 'los gimnasios', 'el dinero', 'las fiestas', 'la familia', 'los audios de WhatsApp', 'las citas', 'los famosos', 'la moda', 'los cumpleaños'],
+  picante: ['las parejas', 'los ex', 'el amor', 'las apps de citas', 'la fidelidad', 'los celos', 'la amistad', 'el matrimonio', 'la gente de esta sala', 'el alcohol', 'la primera cita', 'los hombres y las mujeres']
+};
+
+// Red Flag: "Crea el perfil de citas de ___".
+const DATING_THEMES = {
+  suave: ['un vampiro de 600 años', 'tu abuelita', 'un robot de cocina', 'un pirata jubilado', 'un unicornio', 'un fantasma tímido', 'el perro del vecino', 'un mago de fiestas infantiles', 'un astronauta recién llegado', 'una sirena que odia el agua', 'un dinosaurio vegetariano', 'el villano de una telenovela'],
+  medio: ['un influencer de criptomonedas', 'un coach de vida', 'tu persona ideal', 'un DJ de bodas', 'alguien que conociste en el gimnasio', 'un tiktoker de 45 años', 'un político en campaña', 'un vendedor de tiempos compartidos', 'un actor de comerciales', 'un chef con mucho ego', 'un youtuber de conspiraciones', 'un mesero que te reconoce'],
+  picante: ['alguien que acaba de salir de la cárcel', 'tu crush de la secundaria', 'un sugar daddy', 'alguien recién divorciado', 'un stripper retirado', 'un líder de secta', 'alguien casado que "ya se va a separar"', 'tu versión de dentro de 20 años', 'el ex que nunca superaste', 'alguien que conociste a las 3 a.m.', 'un ex de alguien en esta sala', 'alguien que vive con su mamá a los 40']
+};
+
 const INTENSITIES = [
   { id: 'suave', label: 'Suave', hint: 'Preguntas tiernas, para cualquier grupo' },
   { id: 'medio', label: 'Medio', hint: 'Chistosas, un poquito comprometedoras' },
@@ -346,4 +374,4 @@ const CHALLENGES = [
   { label: 'Galería', text: 'Enseña la última foto de tu galería' }
 ];
 
-module.exports = { QUESTIONS, CENSUS_QUESTIONS, DUEL_PROMPTS, EXCUSES, WORST_CHATS, INTENSITIES, CHALLENGES };
+module.exports = { QUESTIONS, CENSUS_QUESTIONS, DUEL_PROMPTS, EXCUSES, WORST_CHATS, WORD_PAIRS, OPINION_TOPICS, DATING_THEMES, INTENSITIES, CHALLENGES };

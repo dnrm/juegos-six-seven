@@ -15,7 +15,8 @@ const ICONS = {
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.8 3 2.5 3.5 5.2"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'
+  crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'
 };
 const icon = (name) => {
   const svg = ICONS[name];
@@ -86,10 +87,12 @@ const quitHTML = (s) => s.phase === 'podium' ? '' : s.phase === 'lobby'
   : `<button class="outline quit" data-act="lobby">${icon('again')} Volver al lobby</button><button class="outline quit" data-act="close">${icon('home')} Salir</button>`;
 const topbar = (s, extra = '') => `<div class="topbar">
     <span class="brandmark">${icon('sparkle')} juegos six seven</span>
-    <span class="row">${extra}${quitHTML(s)}${s.questionNumber ? `${levelPill(s)}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
-      ${s.game === 'census'
-        ? (s.answer ? `<span class="pill">Respuesta <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
-        : s.game === 'excuse' || s.game === 'worst' ? ''
+    <span class="row">${extra}${quitHTML(s)}${s.questionNumber ? `${s.settings.includes('intensity') ? levelPill(s) : ''}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
+      ${s.game === 'census' || s.game === 'opinion'
+        ? (s.answer ? `<span class="pill">${s.game === 'opinion' ? 'Opinión' : 'Respuesta'} <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
+        : s.game === 'redflag' ? (s.date ? `<span class="pill">Cita <span class="num">${s.date.index}/${s.date.total}</span></span>` : '')
+        : s.game === 'sketch' ? (s.sketch ? `<span class="pill">Retrato <span class="num">${s.sketch.index}/${s.sketch.total}</span></span>` : '')
+        : ['excuse', 'worst', 'impostor'].includes(s.game) ? ''
         : s.game === 'duel'
         ? (s.matchup ? `<span class="pill">Duelo <span class="num">${s.matchup.index}/${s.matchup.total}</span></span>` : '')
         : `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>`}` : ''}</span>
@@ -105,8 +108,8 @@ const sourceHint = (s) => !s.aiAvailable ? 'Agrega OPENAI_API_KEY en .env para u
 const generatingHTML = () => `<h1 class="title" style="margin-top:6vh">Generando <span class="serif tint-lavender">preguntas con IA</span></h1>
   <p class="waiting" style="margin-top:20px">${icon('sparkle')} <span class="phrase"></span><span class="dots"></span></p>`;
 
-const playersHTML = (s, done = []) => s.players.map((p) =>
-  `<span class="player ${p.connected ? '' : 'off'} ${done.includes(p.id) ? 'done' : ''}">
+const playersHTML = (s, done = [], out = []) => s.players.map((p) =>
+  `<span class="player ${p.connected ? '' : 'off'} ${done.includes(p.id) ? 'done' : ''} ${out.includes(p.id) ? 'out' : ''}">
     <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>${esc(p.name)}<span class="check">${icon('check')}</span>
   </span>`).join('');
 
@@ -182,7 +185,7 @@ const medal = (place) => {
 function podiumHTML(s) {
   const [a, b, c, ...rest] = s.podium;
   const plural = (n) => `${s.game === 'probable' ? 'voto' : 'punto'}${n === 1 ? '' : 's'}`;
-  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>' };
+  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>', impostor: 'tiene <span class="serif tint-lavender">el mejor olfato!</span>', opinion: 'tiene <span class="serif tint-lavender">las opiniones más polémicas!</span>', redflag: 'es <span class="serif tint-lavender">el mejor partido!</span>', sketch: 'es <span class="serif tint-lavender">el mejor retratista!</span>' };
   const step = (p, cls, place) => p ? `<div class="step ${cls}">
       ${medal(place)}
       <div><div class="pname">${esc(p.name)}</div></div>
@@ -253,7 +256,9 @@ function stopParty() {
 }
 
 // ---------- Censo de amigos ----------
-const censusQuestionHTML = (s) => `<h1 class="q-title"><span class="serif">${esc(s.question)}</span></h1>`;
+const censusQuestionHTML = (s) => s.game === 'opinion'
+  ? `<h1 class="q-title">Una opinión impopular sobre <span class="serif">${esc(s.question)}</span></h1>`
+  : `<h1 class="q-title"><span class="serif">${esc(s.question)}</span></h1>`;
 
 // The anonymous answer; after the reveal the same card turns pastel and names the author.
 const anonHTML = (s) => s.reveal
@@ -263,16 +268,16 @@ const anonHTML = (s) => s.reveal
       <p class="anon-text">“${esc(s.answer.text)}”</p>
     </div>`
   : `<div class="card anon">
-      <p class="anon-label muted">Respuesta anónima</p>
+      <p class="anon-label muted">${s.game === 'opinion' ? 'Opinión' : 'Respuesta'} anónima</p>
       <p class="anon-text">${esc(s.answer.text)}</p>
     </div>`;
 
 // Name grid: the options on the guess screen, guess counts on the reveal.
-function tilesHTML(s) {
+function tilesHTML(s, hit = s.reveal?.authorId) {
   const r = s.reveal;
   return `<div class="tiles">${s.players.map((p) => {
     const count = r?.tally.find((t) => t.id === p.id)?.count ?? 0;
-    return `<div class="tile ${r && p.id === r.authorId ? 'author' : ''}">
+    return `<div class="tile ${r && p.id === hit ? 'author' : ''}">
       <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
       <span class="grow">${esc(p.name)}</span>${r ? `<span class="num tile-count">${count}</span>` : ''}
     </div>`;
@@ -287,7 +292,8 @@ function revealSummary(s) {
     ? `<span class="pill gain">${icon('check')} ${r.correct.map(name).join(', ')} <span class="num">+${s.points.correct}</span></span>`
     : `<span class="pill">Nadie adivinó</span>`;
   const fooled = r.fooled ? `<span class="pill gain">${esc(r.authorName)} engañó a <span class="num">${r.fooled}</span> <span class="num">+${r.fooled * s.points.fool}</span></span>` : '';
-  return `<div class="row center reveal-sum">${right}${fooled}</div>`;
+  const agree = r.agree ? `<span class="pill"><span class="num">${r.agree.yes}</span> de acuerdo · <span class="num">${r.agree.no}</span> en desacuerdo${r.agree.no ? ` <span class="num">+${r.agree.no * s.points.unpopular}</span>` : ''}</span>` : '';
+  return `<div class="row center reveal-sum">${right}${fooled}${agree}</div>`;
 }
 
 // ---------- Duelo de ingenio ----------
@@ -337,3 +343,46 @@ function ballotHTML(s, { pick = false } = {}) {
       <p class="duel-text">${text}</p>${meta}</${tag}>`;
   }).join('')}</div>`;
 }
+
+// ---------- Impostor ----------
+const wordCardHTML = (word) => `<div class="card word-card">
+    <p class="muted">Tu palabra secreta</p>
+    <p class="word">${esc(word)}</p>
+  </div>`;
+
+function kickedHTML(s) {
+  const k = s.kicked;
+  const head = k.id
+    ? `<p class="anon-author num">${esc(k.name)}</p><p class="anon-label">${k.impostor ? 'era el impostor' : 'no era el impostor'}</p>`
+    : `<p class="anon-author num">Empate</p><p class="anon-label">Nadie sale esta vez</p>`;
+  const end = k.over ? `<div class="card pastel ${k.winner === 'civil' ? 'pistachio' : 'rose'} anon reveal-in" style="margin-top:12px">
+      <p class="anon-author num">${k.winner === 'civil' ? '¡Ganaron los civiles!' : `¡Ganó ${esc(k.impostorName)}!`}</p>
+      <p class="anon-label">Palabra: <strong>${esc(k.words.civil)}</strong> · Impostor${k.winner === 'civil' ? ` (${esc(k.impostorName)})` : ''}: <strong>${esc(k.words.impostor)}</strong></p>
+    </div>` : '';
+  const tally = k.tally.length ? `<div class="row center reveal-sum">${k.tally.map((t) =>
+    `<span class="pill">${esc(t.name)} <span class="num">${t.count}</span></span>`).join('')}</div>` : '';
+  return `<div class="card anon reveal-in">${head}</div>${end}${tally}`;
+}
+
+// ---------- Red Flag ----------
+function dateHTML(s) {
+  const d = s.date;
+  return `<div class="card pastel lavender profile-card">
+      <p class="anon-label">La cita de ${esc(d.authorName)}${d.mine ? ' (tú)' : ''}</p>
+      <p class="profile-text">${esc(d.profile)}</p>
+      ${d.flag ? `<p class="flag-line">${icon('flag')} <span>${esc(d.flag)}</span></p>` : '<p class="muted">Nadie le encontró red flags… sospechoso.</p>'}
+    </div>`;
+}
+
+function matchHTML(s) {
+  const r = s.result, total = r.yes + r.no;
+  return `<div class="row center reveal-sum">
+      <span class="pill ${r.match ? 'gain' : ''}">${r.match ? `${icon('check')} ¡Match!` : 'Sin match'}</span>
+      <span class="pill"><span class="num">${r.yes}</span> sí · <span class="num">${r.no}</span> no</span>
+      ${total ? `<span class="pill">${esc(s.date.authorName)} <span class="num">+${r.yes * s.points.match}</span></span>` : ''}
+      ${r.flaggerName ? `<span class="pill">${icon('flag')} Red flag de ${esc(r.flaggerName)} <span class="num">+${r.no * s.points.flag}</span></span>` : ''}
+    </div>`;
+}
+
+// ---------- Retrato hablado ----------
+const sketchImgHTML = (s) => `<img class="sketch-img" src="${esc(s.sketch.image)}" alt="Retrato anónimo ${s.sketch.index} de ${s.sketch.total}">`;

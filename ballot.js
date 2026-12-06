@@ -33,12 +33,6 @@ class BallotRoom extends BaseRoom {
     this.nextRound();
   }
 
-  timed(phase, ms, end) {
-    this.phase = phase;
-    this.deadline = Date.now() + ms;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(end, ms);
-  }
 
   criterion() {
     return this.criteria[(this.asked - 1) % this.criteria.length];

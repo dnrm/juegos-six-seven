@@ -36,12 +36,6 @@ class DuelRoom extends BaseRoom {
     this.nextRound();
   }
 
-  timed(phase, ms, end) {
-    this.phase = phase;
-    this.deadline = Date.now() + ms;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(end, ms);
-  }
 
   // One prompt per player, each answered by two neighbours: everyone writes exactly two answers.
   nextRound() {

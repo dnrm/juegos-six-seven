@@ -1,12 +1,13 @@
 // Censo de amigos: everyone answers in secret, then each answer is shown and the rest guess the author.
 const { BaseRoom, shuffle } = require('./game');
-const { CENSUS_QUESTIONS } = require('./content');
+const { CENSUS_QUESTIONS, OPINION_TOPICS } = require('./content');
 
 const ANSWER_MS = 60_000;
 const GUESS_MS = 20_000;
 const CORRECT_POINTS = 100; // per correct guess
 const FOOL_POINTS = 50; // to the author, per wrong guess
 const MAX_ANSWER = 120;
+const UNPOPULAR_POINTS = 50; // opinion author, per player who disagrees
 
 class CensusRoom extends BaseRoom {
   kind = 'census';
@@ -36,12 +37,6 @@ class CensusRoom extends BaseRoom {
     this.nextRound();
   }
 
-  timed(phase, ms, end) {
-    this.phase = phase;
-    this.deadline = Date.now() + ms;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(end, ms);
-  }
 
   nextRound() {
     this.question = this.deck[this.asked % this.deck.length];
@@ -98,8 +93,12 @@ class CensusRoom extends BaseRoom {
     if (!this.maybeEndGuess()) this.changed();
   }
 
+  done(voterId) {
+    return this.guesses.has(voterId);
+  }
+
   maybeEndGuess() {
-    if (this.voters().every((p) => this.guesses.has(p.id))) {
+    if (this.voters().every((p) => this.done(p.id))) {
       this.endGuess();
       return true;
     }
@@ -128,6 +127,7 @@ class CensusRoom extends BaseRoom {
       guesses: Object.fromEntries(this.guesses),
       tally: [...this.players.values()].map((p) => ({ id: p.id, count: counts.get(p.id) || 0 }))
     };
+    this.revealExtra?.(this.reveal, add);
     this.phase = 'reveal';
     this.nexts = new Set();
     this.changed();
@@ -168,4 +168,36 @@ class CensusRoom extends BaseRoom {
   }
 }
 
-module.exports = { CensusRoom, ANSWER_MS, GUESS_MS, MAX_ANSWER };
+// Opinión impopular: same loop, plus everyone says whether they agree. The author scores for every "no".
+class OpinionRoom extends CensusRoom {
+  kind = 'opinion';
+  bank = OPINION_TOPICS;
+
+  startGuess() {
+    this.agrees = new Map(); // voterId -> bool
+    super.startGuess();
+  }
+
+  done(voterId) {
+    return this.guesses.has(voterId) && this.agrees.has(voterId);
+  }
+
+  agree(voterId, value) {
+    if (this.phase !== 'guess' || voterId === this.author() || !this.players.has(voterId) || this.agrees.has(voterId)) return;
+    this.agrees.set(voterId, value === true);
+    if (!this.maybeEndGuess()) this.changed();
+  }
+
+  revealExtra(reveal, add) {
+    const yes = [...this.agrees.values()].filter(Boolean).length, no = this.agrees.size - yes;
+    add(reveal.authorId, no * UNPOPULAR_POINTS);
+    reveal.agree = { yes, no };
+  }
+
+  snapshot(viewerId) {
+    const s = super.snapshot(viewerId);
+    return { ...s, myAgree: this.agrees?.get(viewerId) ?? null, points: { ...s.points, unpopular: UNPOPULAR_POINTS } };
+  }
+}
+
+module.exports = { CensusRoom, OpinionRoom, ANSWER_MS, GUESS_MS, MAX_ANSWER };

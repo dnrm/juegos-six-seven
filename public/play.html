@@ -88,6 +88,16 @@
       if (b.dataset.act === 'next') api.send({ t: 'next' });
       if (b.dataset.act === 'guess') api.send({ t: 'guess', target: b.dataset.id });
       if (b.dataset.act === 'pick') api.send({ t: 'vote', target: Number(b.dataset.side) });
+      if (b.dataset.act === 'pass') api.send({ t: 'pass' });
+      if (b.dataset.act === 'agree') api.send({ t: 'agree', value: b.dataset.v === '1' });
+      if (b.dataset.act === 'swipe') api.send({ t: 'vote', target: b.dataset.v === '1' });
+      if (b.dataset.act === 'ink') {
+        pad.ctx.strokeStyle = b.dataset.c;
+        pad.ctx.lineWidth = b.dataset.c === '#ffffff' ? 22 : 6;
+        view.querySelectorAll('.ink').forEach((el) => el.classList.toggle('on', el === b));
+      }
+      if (b.dataset.act === 'clear') pad.clear();
+      if (b.dataset.act === 'send-sketch') api.send({ t: 'answer', text: $('.sketch-pad').toDataURL('image/png') });
     });
     view.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -95,14 +105,32 @@
       if (text) api.send({ t: 'answer', text });
     });
 
+    // Drawing pad for Retrato hablado: pointer events, white paper, round ink.
+    const INKS = ['#151515', '#c93a33', '#1f6fd6', '#e0a800', '#8b5a2b', '#ffffff'];
+    const pad = { ctx: null, clear() {} };
+    function setupPad(c) {
+      const ctx = c.getContext('2d');
+      pad.ctx = ctx;
+      pad.clear = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); };
+      pad.clear();
+      Object.assign(ctx, { lineCap: 'round', lineJoin: 'round', lineWidth: 6, strokeStyle: INKS[0] });
+      let last = null;
+      const at = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+      const line = (a, b) => { ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); };
+      c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); last = at(e); line(last, last); };
+      c.onpointermove = (e) => { if (!last) return; const p = at(e); line(last, p); last = p; };
+      c.onpointerup = c.onpointercancel = () => { last = null; };
+    }
+
     function render(s) {
       const me = session.playerId;
       if (s.phase !== 'podium') stopParty();
       if (!s.remainingMs) stopTimer(); // timed phases keep their countdown across partial updates
-      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.myAnswer ? 'sent' : '') + (s.matchup?.index || '') + (s.myPrompt?.n || '');
+      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.myAnswer ? 'sent' : '') + (s.matchup?.index || '') + (s.myPrompt?.n || '') +
+        (s.myProfile ? 'p' : '') + (s.myFlag ? 'f' : '') + (s.mySketchSent ? 's' : '') + (s.date?.index || '') + (s.sketch?.index || '');
       const online = s.players.filter((p) => p.connected).length;
       const bar = `<div class="topbar"><span class="brandmark">${icon('sparkle')} ${esc(session.name)}</span>
-        <span class="row"><button class="outline quit" data-act="leave">Salir</button>${s.questionNumber ? `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>` : `<span class="pill">Sala <span class="num">${s.code}</span></span>`}</span></div>`;
+        <span class="row"><button class="outline quit" data-act="leave">Salir</button>${s.questionNumber ? `<span class="pill">${s.game === 'probable' ? 'Pregunta' : 'Ronda'} <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>` : `<span class="pill">Sala <span class="num">${s.code}</span></span>`}</span></div>`;
       const next = () => s.nexts.includes(me)
         ? `<div class="advance"><button class="big block" disabled>${icon('check')} Listo</button><p class="muted">${nextsText(s)}</p></div>`
         : `<div class="advance"><button class="big primary block" data-act="next">Siguiente ${icon('arrow')}</button><p class="muted">${nextsText(s)}</p></div>`;
@@ -114,7 +142,7 @@
           <p class="row" style="gap:10px;margin-bottom:20px" data-part="level"></p>
           <div class="players" data-part="players"></div>
           <p class="waiting" style="margin-top:24px">Esperando a los demás<span class="dots"></span></p>`,
-          { players: playersHTML(s), level: `Intensidad ${levelPill(s)} <span class="muted">${esc(levelOf(s).hint)}${s.source === 'ia' ? ' · preguntas con IA' : ''}</span>` });
+          { players: playersHTML(s), level: s.settings.includes('intensity') ? `Intensidad ${levelPill(s)} <span class="muted">${esc(levelOf(s).hint)}${s.source === 'ia' ? ' · preguntas con IA' : ''}</span>` : '' });
       } else if (s.phase === 'generating') {
         renderView(view, key, `${bar}${generatingHTML()}`);
       } else if (s.phase === 'answer') {
@@ -126,8 +154,8 @@
             ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Respuesta <span class="serif" style="display:inline">enviada</span></h2>
                 <p class="muted">“${esc(s.myAnswer)}”</p><p class="muted" data-part="count"></p></div>`
             : `<form class="card join-card" autocomplete="off">
-                <label for="answer-text">Tu respuesta (nadie sabrá que es tuya)</label>
-                <input id="answer-text" maxlength="120" placeholder="Escribe algo corto" required enterkeyhint="send">
+                <label for="answer-text">${s.game === 'opinion' ? 'Tu opinión impopular (nadie sabrá que es tuya)' : 'Tu respuesta (nadie sabrá que es tuya)'}</label>
+                <input id="answer-text" maxlength="120" placeholder="${s.game === 'opinion' ? 'La verdad es que…' : 'Escribe algo corto'}" required enterkeyhint="send">
                 <button class="big primary block">Enviar ${icon('arrow')}</button>
               </form><p class="muted" style="margin-top:12px" data-part="count"></p>`}`,
           { count: `${s.answered.length} de ${online} ya respondieron` });
@@ -140,11 +168,15 @@
           <div data-part="guess"></div>`, {
           guess: s.answer.mine
             ? `<div class="sent"><span class="tick">${icon('sparkle')}</span><h2 class="title" style="font-size:1.8rem">Es tu <span class="serif" style="display:inline">respuesta</span></h2>
-                <p class="muted">Pon cara de póker. Ganas ${s.points.fool} puntos por cada quien no adivine.</p></div>`
+                <p class="muted">Pon cara de póker. Ganas ${s.points.fool} puntos por cada quien no adivine${s.game === 'opinion' ? ` y ${s.points.unpopular} por cada quien no esté de acuerdo` : ''}.</p></div>`
+            : s.game === 'opinion' && s.myAgree === null
+              ? `<p class="muted" style="margin-top:20px">¿Estás de acuerdo?</p><div class="swipe">
+                  <button class="big primary" data-act="agree" data-v="1">De acuerdo</button>
+                  <button class="big outline" data-act="agree" data-v="0">Para nada</button></div>`
             : s.myGuess
               ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2>
                   <p class="muted">${guessedText(s)}</p></div>`
-              : `<p class="muted" style="margin-top:20px">¿Quién la escribió?</p><div class="options" style="margin-top:12px">${s.players.filter((p) => p.id !== me).map((p) =>
+              : `<p class="muted" style="margin-top:20px">${s.game === 'opinion' ? `${s.myAgree ? 'De acuerdo' : 'En desacuerdo'}. Ahora, ¿quién la escribió?` : '¿Quién la escribió?'}</p><div class="options" style="margin-top:12px">${s.players.filter((p) => p.id !== me).map((p) =>
                   `<button class="option" data-act="guess" data-id="${p.id}">
                     <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
                     <span class="grow">${esc(p.name)}</span>${icon('chevron')}
@@ -155,11 +187,14 @@
         const r = s.reveal;
         const mine = r.authorId === me, right = r.correct.includes(me), guessed = me in r.guesses;
         const result = mine
-          ? (r.fooled ? `Engañaste a ${r.fooled} <span class="num">+${r.fooled * s.points.fool}</span>` : 'Te descubrieron todos')
+          ? (r.agree
+            ? `<span class="num">+${r.fooled * s.points.fool + r.agree.no * s.points.unpopular}</span> puntos`
+            : r.fooled ? `Engañaste a ${r.fooled} <span class="num">+${r.fooled * s.points.fool}</span>` : 'Te descubrieron todos')
           : right ? `¡Adivinaste! <span class="num">+${s.points.correct}</span>` : guessed ? 'Esta vez no' : 'No votaste';
         const fresh = renderView(view, key, `${bar}
           <div class="q-small">${censusQuestionHTML(s)}</div>
           <div style="margin:20px 0 16px">${anonHTML(s)}</div>
+          ${r.agree ? `<p class="muted center" style="margin-bottom:12px">${r.agree.yes} de acuerdo · ${r.agree.no} en desacuerdo</p>` : ''}
           <h2 class="title result-line ${right || (mine && r.fooled) ? 'win' : ''}">${result}</h2>
           <div data-part="next"></div>`, { next: next() });
         if (fresh && (right || (mine && r.fooled))) setTimeout(() => $('.anon') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
@@ -247,6 +282,147 @@
           <h2 class="title result-line ${mine?.top ? 'win' : ''}">${result}</h2>
           <div data-part="next"></div>`, { next: next() });
         if (fresh && mine?.top) setTimeout(() => $('.ballot') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
+      } else if (s.phase === 'describe' || s.phase === 'accuse') {
+        const inGame = s.alive.includes(me);
+        const fresh = renderView(view, key, `${bar}
+          ${s.myWord ? wordCardHTML(s.myWord) : ''}
+          ${s.phase === 'accuse' ? `<div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div><div class="bar-track"><div class="bar-fill"></div></div>` : ''}
+          <div data-part="act"></div>`, {
+          act: !s.myWord ? `<p class="waiting" style="margin-top:24px">Entras con la siguiente palabra<span class="dots"></span></p>`
+            : !inGame ? `<div class="sent"><span class="tick">${icon('sparkle')}</span><h2 class="title" style="font-size:1.8rem">Te <span class="serif" style="display:inline">expulsaron</span></h2><p class="muted">Mira cómo termina. Ya no puedes votar.</p></div>`
+            : s.phase === 'describe'
+              ? (s.passed.includes(me)
+                ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Ya <span class="serif" style="display:inline">pasaste</span></h2><p class="muted">${s.passed.length} de ${s.voters} ya pasaron</p></div>`
+                : `<p class="muted" style="margin:8px 0 16px">Da una pista en voz alta sin decir la palabra. Ojo: quizás tú eres el impostor.</p><button class="big primary block" data-act="pass">${icon('check')} Ya pasé</button>`)
+              : s.myVote
+                ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2><p class="muted">${s.voted.length} de ${s.voters} ya votaron</p></div>`
+                : `<p class="muted" style="margin-top:12px">¿Quién es el impostor?</p><div class="options" style="margin-top:12px">${s.players.filter((p) => p.id !== me && s.alive.includes(p.id)).map((p) =>
+                    `<button class="option" data-act="vote" data-id="${p.id}">
+                      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+                      <span class="grow">${esc(p.name)}</span>${icon('chevron')}
+                    </button>`).join('')}</div>`
+        });
+        if (fresh && s.phase === 'accuse') startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'kicked') {
+        const k = s.kicked;
+        const won = k.over && s.myWord && (k.winner === 'civil' ? k.impostorId !== me : k.impostorId === me);
+        const result = !k.over ? (k.id === me ? 'Te expulsaron' : 'Sigue el juego')
+          : !s.myWord ? 'Fin de la palabra'
+          : won ? `¡Ganaste! <span class="num">+${k.winner === 'civil' ? s.points.civil : s.points.impostor}</span>`
+          : k.impostorId === me ? 'Te descubrieron' : 'Ganó el impostor';
+        const fresh = renderView(view, key, `${bar}
+          ${kickedHTML(s)}
+          <h2 class="title result-line ${won ? 'win' : ''}" style="margin-top:16px">${result}</h2>
+          <div data-part="next"></div>`, { next: next() });
+        if (fresh && won) setTimeout(() => burst({ particleCount: 60, origin: { y: 0.3 } }), 400);
+      } else if (s.phase === 'profile' || s.phase === 'flag') {
+        const profile = s.phase === 'profile';
+        const sent = profile ? s.myProfile : s.myFlag;
+        const fresh = renderView(view, key, `${bar}
+          ${profile
+            ? `<h1 class="q-title">Perfil de citas de <span class="serif">${esc(s.question)}</span></h1>`
+            : s.flagTarget ? `<p class="muted">Ponle una red flag a este perfil</p><div class="card pastel lavender profile-card" style="margin-top:12px"><p class="profile-text">${esc(s.flagTarget)}</p></div>` : ''}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          ${sent
+            ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">${profile ? 'Perfil' : 'Red flag'} <span class="serif" style="display:inline">enviado</span></h2>
+                <p class="muted">“${esc(sent)}”</p><p class="muted" data-part="count"></p></div>`
+            : !profile && !s.flagTarget
+              ? `<p class="waiting" style="margin-top:24px">Los demás escriben red flags<span class="dots"></span></p>`
+              : `<form class="card join-card" autocomplete="off">
+                <label for="answer-text">${profile ? 'Nombre, edad y qué busca' : 'Su red flag'}</label>
+                <input id="answer-text" maxlength="120" placeholder="${profile ? 'Drácula, 600, busca alguien de sangre dulce' : 'Pero…'}" required enterkeyhint="send">
+                <button class="big primary block">Enviar ${icon('arrow')}</button>
+              </form><p class="muted" style="margin-top:12px" data-part="count"></p>`}`,
+          { count: `${s.written.length} de ${s.writers} ya escribieron` });
+        if (fresh) { startTimer(s.remainingMs, s.durationMs); $('#answer-text')?.focus(); }
+      } else if (s.phase === 'defend') {
+        const fresh = renderView(view, key, `${bar}
+          ${dateHTML(s)}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          ${s.date.mine
+            ? `<h2 class="title" style="font-size:1.8rem;margin:16px 0">¡Defiende <span class="serif" style="display:inline">a tu cita!</span></h2>
+               <p class="muted" style="margin-bottom:16px">Explica en voz alta por qué esa red flag no es para tanto.</p>
+               <button class="big primary block" data-act="pass">${icon('check')} Terminé mi defensa</button>`
+            : `<p class="waiting" style="margin-top:24px">${esc(s.date.authorName)} está defendiendo a su cita<span class="dots"></span></p>`}`);
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'swipe') {
+        const fresh = renderView(view, key, `${bar}
+          ${dateHTML(s)}
+          <div class="bar-track" style="margin-top:16px"><div class="bar-fill"></div></div>
+          <div data-part="vote"></div>`, {
+          vote: s.date.mine || s.date.flaggedByMe
+            ? `<div class="sent"><span class="tick">${icon('sparkle')}</span><h2 class="title" style="font-size:1.8rem">${s.date.mine ? 'Es tu' : 'Es tu red'} <span class="serif" style="display:inline">${s.date.mine ? 'cita' : 'flag'}</span></h2>
+                <p class="muted">Pon cara de póker mientras los demás deciden.</p></div>`
+            : s.mySwipe !== null
+              ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Decisión <span class="serif" style="display:inline">enviada</span></h2>
+                  <p class="muted">${s.swiped.length} de ${s.voters} ya decidieron</p></div>`
+              : `<p class="muted" style="margin-top:20px">¿Saldrías con esta persona?</p><div class="swipe">
+                  <button class="big primary" data-act="swipe" data-v="1">Sí saldría</button>
+                  <button class="big outline" data-act="swipe" data-v="0">Ni loco</button></div>`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'match') {
+        const r = s.result;
+        const result = s.date.mine ? (r.match ? `¡Match! <span class="num">+${r.yes * s.points.match}</span>` : `<span class="num">+${r.yes * s.points.match}</span> puntos`)
+          : r.flaggerId === me ? `Tu red flag espantó a ${r.no} <span class="num">+${r.no * s.points.flag}</span>`
+          : r.match ? 'Hubo match' : 'Sin match';
+        const win = (s.date.mine && r.match) || (r.flaggerId === me && r.no > 0);
+        const fresh = renderView(view, key, `${bar}
+          ${dateHTML(s)}
+          ${matchHTML(s)}
+          <h2 class="title result-line ${win ? 'win' : ''}">${result}</h2>
+          <div data-part="next"></div>`, { next: next() });
+        if (fresh && win) setTimeout(() => burst({ particleCount: 60, origin: { y: 0.3 } }), 400);
+      } else if (s.phase === 'sketch') {
+        const fresh = renderView(view, key, `${bar}
+          ${s.mySubject && !s.mySketchSent
+            ? `<h1 class="q-title">Dibuja a <span class="serif">${esc(s.mySubject)}</span></h1>
+               <p class="muted">De memoria y sin que se den cuenta.</p>`
+            : ''}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          ${s.mySketchSent
+            ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Retrato <span class="serif" style="display:inline">enviado</span></h2><p class="muted" data-part="count"></p></div>`
+            : s.mySubject
+              ? `<canvas class="sketch-pad" width="480" height="480" aria-label="Lienzo para dibujar a ${esc(s.mySubject)}"></canvas>
+                 <div class="inks">${INKS.map((c, i) => `<button class="ink ${i ? '' : 'on'}" style="--c:${c}" data-act="ink" data-c="${c}" aria-label="${c === '#ffffff' ? 'Borrador' : `Color ${i + 1}`}"></button>`).join('')}</div>
+                 <div class="swipe"><button class="big outline" data-act="clear">Borrar</button><button class="big primary" data-act="send-sketch">Enviar ${icon('arrow')}</button></div>`
+              : `<p class="waiting" style="margin-top:24px">Entras en la siguiente ronda<span class="dots"></span></p>`}`,
+          { count: `${s.drawn.length} de ${s.artists} ya terminaron` });
+        if (fresh) { startTimer(s.remainingMs, s.durationMs); const c = $('.sketch-pad'); if (c) setupPad(c); }
+      } else if (s.phase === 'lineup') {
+        const fresh = renderView(view, key, `${bar}
+          ${sketchImgHTML(s)}
+          <div class="bar-track" style="margin-top:16px"><div class="bar-fill"></div></div>
+          <div data-part="guess"></div>`, {
+          guess: s.sketch.mine
+            ? `<div class="sent"><span class="tick">${icon('sparkle')}</span><h2 class="title" style="font-size:1.8rem">Es tu <span class="serif" style="display:inline">dibujo</span></h2>
+                <p class="muted">Ganas ${s.points.artist} puntos por cada quien adivine.</p></div>`
+            : s.myGuess
+              ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2>
+                  <p class="muted">${guessedText(s)}</p></div>`
+              : `<p class="muted" style="margin-top:20px">¿Quién es?</p><div class="options" style="margin-top:12px">${s.players.map((p) =>
+                  `<button class="option" data-act="guess" data-id="${p.id}">
+                    <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+                    <span class="grow">${esc(p.name)}${p.id === me ? ' <span class="you">(tú)</span>' : ''}</span>${icon('chevron')}
+                  </button>`).join('')}</div>`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'witness') {
+        const r = s.reveal;
+        const right = r.correct.includes(me), mine = r.artistId === me;
+        const result = mine ? `${r.correct.length} te reconocieron <span class="num">+${r.correct.length * s.points.artist}</span>`
+          : right ? `¡Adivinaste! <span class="num">+${s.points.correct}</span>`
+          : r.subjectId === me ? 'Eras tú' : me in r.guesses ? 'Esta vez no' : 'No votaste';
+        const fresh = renderView(view, key, `${bar}
+          <h1 class="q-title">Es <span class="serif">${esc(r.subjectName)}</span></h1>
+          ${sketchImgHTML(s)}
+          <p class="muted center" style="margin:12px 0">Retrato de ${esc(r.artistName)}</p>
+          <h2 class="title result-line ${right || (mine && r.correct.length) ? 'win' : ''}">${result}</h2>
+          <div data-part="next"></div>`, { next: next() });
+        if (fresh && (right || (mine && r.correct.length))) setTimeout(() => burst({ particleCount: 60, origin: { y: 0.3 } }), 400);
       } else if (s.phase === 'question') {
         const fresh = renderView(view, key, `${bar}
           ${questionHTML(s)}

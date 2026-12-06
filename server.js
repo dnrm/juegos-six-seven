@@ -6,10 +6,16 @@ const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { WebSocketServer } = require('ws');
 const { Room } = require('./game');
-const { CensusRoom } = require('./census');
+const { CensusRoom, OpinionRoom } = require('./census');
 const { DuelRoom } = require('./duel');
 const { ExcuseRoom, WorstRoom } = require('./ballot');
-const GAMES = { probable: Room, census: CensusRoom, duel: DuelRoom, excuse: ExcuseRoom, worst: WorstRoom };
+const { ImpostorRoom } = require('./impostor');
+const { RedFlagRoom } = require('./redflag');
+const { SketchRoom } = require('./sketch');
+const GAMES = {
+  probable: Room, census: CensusRoom, duel: DuelRoom, excuse: ExcuseRoom, worst: WorstRoom,
+  impostor: ImpostorRoom, opinion: OpinionRoom, redflag: RedFlagRoom, sketch: SketchRoom
+};
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -119,6 +125,8 @@ const handlers = {
   vote(ws, { target }) { ws.entry?.room.vote?.(ws.playerId, target); },
   answer(ws, { text }) { ws.entry?.room.answer?.(ws.playerId, text); },
   guess(ws, { target }) { ws.entry?.room.guess?.(ws.playerId, target); },
+  agree(ws, { value }) { ws.entry?.room.agree?.(ws.playerId, value); },
+  pass(ws) { ws.entry?.room.pass?.(ws.playerId); },
   next(ws) {
     if (ws.isHost) ws.entry?.room.advance();
     else ws.entry?.room.pressNext(ws.playerId);

@@ -286,3 +286,113 @@ test('excuse/worst: one answer each, one ballot, 100 per vote, criterion rotates
   assert.strictEqual(room.phase, 'podium');
   assert.strictEqual(new WorstRoom('1').bank.medio[0].includes(':'), true);
 });
+
+const { ImpostorRoom } = require('./impostor');
+
+test('impostor: pass, vote, ties keep everyone, catching the impostor ends the word', () => {
+  const room = new ImpostorRoom('9997');
+  room.rounds = 3;
+  room.source = 'ia'; // ignored: impostor only uses its word bank
+  const ids = ['Ana', 'Beto', 'Caro', 'Dani'].map((n) => room.join(n).player.id);
+  room.start();
+  assert.strictEqual(room.phase, 'describe');
+  const imp = room.impostorId, civ = ids.filter((id) => id !== imp);
+  assert.notStrictEqual(room.snapshot(imp).myWord, room.snapshot(civ[0]).myWord);
+  assert.strictEqual(room.snapshot().myWord, null); // host never sees a word
+  assert.strictEqual(JSON.stringify(room.snapshot(civ[0])).includes(imp), true); // ids are public…
+  assert.strictEqual(room.snapshot(civ[0]).kicked, null); // …but not who the impostor is
+  ids.forEach((id) => room.pass(id));
+  assert.strictEqual(room.phase, 'accuse');
+  // 2-2 tie: nobody leaves
+  room.vote(ids[0], ids[1]); room.vote(ids[1], ids[0]); room.vote(ids[2], ids[1]); room.vote(ids[3], ids[0]);
+  assert.strictEqual(room.phase, 'kicked');
+  assert.strictEqual(room.kicked.id, null);
+  room.advance();
+  assert.strictEqual(room.phase, 'describe');
+  ids.forEach((id) => room.pass(id));
+  civ.forEach((id) => room.vote(id, imp));
+  room.vote(imp, civ[0]);
+  assert.strictEqual(room.kicked.impostor, true);
+  assert.strictEqual(room.kicked.winner, 'civil');
+  civ.forEach((id) => assert.strictEqual(room.totals.get(id), 100));
+  room.advance();
+  assert.strictEqual(room.asked, 2);
+  // Impostor survives down to two players
+  const imp2 = room.impostorId, civ2 = ids.filter((id) => id !== imp2);
+  for (const victim of civ2.slice(0, 2)) {
+    [...room.alive].forEach((id) => room.pass(id));
+    [...room.alive].forEach((id) => room.vote(id, id === victim ? imp2 : victim));
+    if (!room.kicked.over) room.advance();
+  }
+  assert.strictEqual(room.kicked.winner, 'impostor');
+  assert.ok(room.totals.get(imp2) >= 300);
+});
+
+const { OpinionRoom } = require('./census');
+
+test('opinion: guess author + agree; author scores per disagree', () => {
+  const room = new OpinionRoom('9996');
+  room.rounds = 3;
+  const ids = ['Ana', 'Beto', 'Caro'].map((n) => room.join(n).player.id);
+  room.start();
+  ids.forEach((id) => room.answer(id, `opinión ${id}`));
+  assert.strictEqual(room.phase, 'guess');
+  const author = room.author(), others = ids.filter((id) => id !== author);
+  others.forEach((id) => room.guess(id, author));
+  assert.strictEqual(room.phase, 'guess'); // still waiting for agree votes
+  room.agree(author, true); // author can't
+  others.forEach((id) => room.agree(id, false));
+  assert.strictEqual(room.phase, 'reveal');
+  assert.deepStrictEqual(room.reveal.agree, { yes: 0, no: 2 });
+  assert.strictEqual(room.totals.get(author), 100); // 2 "no" × 50, nobody fooled
+});
+
+const { RedFlagRoom } = require('./redflag');
+
+test('redflag: profiles, flags on someone else, defend, swipe scoring', () => {
+  const room = new RedFlagRoom('9995');
+  room.rounds = 3;
+  const ids = ['Ana', 'Beto', 'Caro', 'Dani'].map((n) => room.join(n).player.id);
+  room.start();
+  assert.strictEqual(room.phase, 'profile');
+  ids.forEach((id) => room.answer(id, `perfil ${id}`));
+  assert.strictEqual(room.phase, 'flag');
+  for (const [w, a] of room.flagFor) assert.notStrictEqual(w, a);
+  ids.forEach((id) => room.answer(id, `flag de ${id}`));
+  assert.strictEqual(room.phase, 'defend');
+  const author = room.author(), flagger = room.flagger();
+  assert.strictEqual(room.snapshot(author).date.mine, true);
+  assert.strictEqual(JSON.stringify(room.snapshot()).includes(flagger), true); // player list has ids
+  assert.strictEqual(room.snapshot().date.flaggedByMe, false);
+  room.pass(flagger); // only the author ends the defense
+  assert.strictEqual(room.phase, 'defend');
+  room.pass(author);
+  assert.strictEqual(room.phase, 'swipe');
+  const voters = ids.filter((id) => id !== author && id !== flagger);
+  room.vote(author, true); // author can't swipe
+  room.vote(voters[0], true);
+  room.vote(voters[1], false);
+  assert.strictEqual(room.phase, 'match');
+  assert.strictEqual(room.totals.get(author), 100);
+  assert.strictEqual(room.totals.get(flagger), 100);
+});
+
+const { SketchRoom } = require('./sketch');
+
+test('sketch: draw an assigned friend, guess the subject, artist scores per correct guess', () => {
+  const room = new SketchRoom('9994');
+  room.rounds = 3;
+  const ids = ['Ana', 'Beto', 'Caro'].map((n) => room.join(n).player.id);
+  room.start();
+  assert.strictEqual(room.phase, 'sketch');
+  for (const [a, s] of room.subjectOf) assert.notStrictEqual(a, s);
+  room.answer(ids[0], 'javascript:alert(1)'); // rejected
+  assert.strictEqual(room.drawings.size, 0);
+  ids.forEach((id) => room.answer(id, 'data:image/png;base64,AAAA'));
+  assert.strictEqual(room.phase, 'lineup');
+  const artist = room.artist(), subject = room.subjectOf.get(artist);
+  ids.filter((id) => id !== artist).forEach((id) => room.guess(id, subject));
+  assert.strictEqual(room.phase, 'witness');
+  assert.strictEqual(room.totals.get(artist), 100); // 2 correct × 50
+  assert.strictEqual(room.reveal.subjectId, subject);
+});

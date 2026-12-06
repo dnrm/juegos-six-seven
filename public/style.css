@@ -356,6 +356,31 @@ button.ballot-card:disabled { opacity: 0.45; cursor: default; }
 .phone .ballot { grid-template-columns: 1fr; gap: 10px; }
 .phone .bubble.in { font-size: 1.3rem; }
 
+/* Impostor */
+.player.out { opacity: 0.35; text-decoration: line-through; }
+.word-card { text-align: center; display: grid; gap: 4px; margin: 20px 0 8px; }
+.word { font-family: var(--serif); font-weight: 300; font-size: clamp(2.6rem, 12vw, 5rem); line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.card.rose { background: var(--rose); }
+.card.pistachio.anon, .card.rose.anon { color: var(--ink); }
+
+/* Red Flag */
+.profile-card { display: grid; gap: 14px; margin-top: 20px; }
+.profile-text { font-family: var(--serif); font-weight: 400; font-size: clamp(1.4rem, 3.4vw, 2.6rem); line-height: 1.25; overflow-wrap: anywhere; }
+.flag-line { display: flex; gap: 10px; align-items: flex-start; background: #c93a33; color: #fff; padding: 12px 16px; border-radius: 16px; font-weight: 600; font-size: clamp(1rem, 2.2vw, 1.6rem); line-height: 1.3; overflow-wrap: anywhere; }
+.flag-line .icon { margin-top: 0.15em; }
+.swipe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.phone .profile-text { font-size: 1.3rem; }
+.phone .flag-line { font-size: 1rem; }
+
+/* Retrato hablado */
+.sketch-pad { display: block; width: 100%; aspect-ratio: 1; background: #fff; border-radius: 20px; touch-action: none; margin-top: 16px; cursor: crosshair; }
+.inks { display: flex; gap: 10px; justify-content: center; align-items: center; margin: 12px 0; }
+.ink { width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid rgba(255, 255, 255, 0.4); }
+.ink:hover { background: var(--c); }
+.ink.on { outline: 3px solid var(--lavender); outline-offset: 2px; }
+.sketch-img { display: block; width: min(100%, 48vh); aspect-ratio: 1; margin: 20px auto 0; background: #fff; border-radius: 24px; animation: enter 0.5s var(--ease) both; }
+.phone .sketch-img { width: 100%; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

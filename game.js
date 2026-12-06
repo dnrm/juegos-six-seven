@@ -18,6 +18,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 // Lobby, players, question source, "Siguiente" presses and the podium: shared by every game.
 class BaseRoom {
+  settings = ['intensity', 'rounds', 'source']; // lobby controls this game uses
   constructor(code, onChange = () => {}) {
     this.code = code;
     this.onChange = onChange;
@@ -37,6 +38,14 @@ class BaseRoom {
     this.deadline = 0;
     this.totals = new Map(); // playerId -> podium score
     this.nexts = new Set();
+  }
+
+  // Timed phase: `end` runs when the clock does, unless the phase ends early.
+  timed(phase, ms, end) {
+    this.phase = phase;
+    this.deadline = Date.now() + ms;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(end, ms);
   }
 
   connected() {
@@ -107,8 +116,8 @@ class BaseRoom {
     for (const p of this.players.values()) if (!p.connected) this.players.delete(p.id);
     if (this.players.size < this.minPlayers) return this.changed();
     this.error = null;
-    if (this.source !== 'ia') {
-      this.deck = shuffle(this.bank[this.intensity]);
+    if (this.source !== 'ia' || !this.settings.includes('source')) {
+      this.deck = this.bank ? shuffle(Array.isArray(this.bank) ? this.bank : this.bank[this.intensity]) : [];
       return this.begin();
     }
     this.phase = 'generating';
@@ -187,6 +196,7 @@ class BaseRoom {
       aiAvailable: Boolean(process.env.OPENAI_API_KEY),
       error: this.error,
       minPlayers: this.minPlayers,
+      settings: this.settings,
       players: [...this.players.values()],
       question: this.question,
       remainingMs: this.deadline ? Math.max(0, this.deadline - Date.now()) : 0,
