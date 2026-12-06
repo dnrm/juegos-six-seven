@@ -118,3 +118,85 @@ test('intensity picks the question deck; only changeable in the lobby', () => {
   assert.strictEqual(room.intensity, 'picante', 'locked once started');
   room.close();
 });
+
+const { CensusRoom } = require('./census');
+const { clean } = require('./ai');
+
+function census(names = ['Ana', 'Beto', 'Caro', 'Dani']) {
+  const room = new CensusRoom('5678');
+  const ids = names.map((n) => room.join(n).player.id);
+  return { room, ids };
+}
+
+test('census: needs 3 players, answers then one guess phase per answer', () => {
+  const two = census(['Ana', 'Beto']);
+  two.room.start();
+  assert.strictEqual(two.room.phase, 'lobby');
+
+  const { room, ids } = census();
+  room.setRounds(3);
+  room.start();
+  assert.strictEqual(room.phase, 'answer');
+  room.answer(ids[0], '   ');
+  assert.strictEqual(room.answers.size, 0, 'blank ignored');
+  ids.forEach((id, i) => room.answer(id, `respuesta ${i}`));
+  assert.strictEqual(room.phase, 'guess');
+  assert.strictEqual(room.queue.length, 4);
+  room.close();
+});
+
+test('census: scoring, author can not vote, anonymity until reveal', () => {
+  const { room, ids } = census();
+  room.start();
+  ids.forEach((id, i) => room.answer(id, `r${i}`));
+  const author = room.author();
+  const others = ids.filter((id) => id !== author);
+
+  const before = room.snapshot(others[0]);
+  assert.ok(!JSON.stringify(before).includes('"authorId"'), 'author hidden while guessing');
+  assert.strictEqual(room.snapshot(author).answer.mine, true);
+  assert.strictEqual(before.answer.mine, false);
+
+  room.guess(author, others[0]); // author can't vote
+  room.guess(others[0], others[0]); // nor pick themselves
+  assert.strictEqual(room.guesses.size, 0);
+  room.guess(others[0], author); // right
+  room.guess(others[1], author); // right
+  room.guess(others[2], others[0]); // wrong
+  assert.strictEqual(room.phase, 'reveal');
+  assert.strictEqual(room.totals.get(others[0]), 100);
+  assert.strictEqual(room.totals.get(others[2]) || 0, 0);
+  assert.strictEqual(room.totals.get(author), 50, '50 per player fooled');
+  assert.strictEqual(room.snapshot().reveal.authorId, author);
+
+  // three more answers, then the next round
+  for (let i = 0; i < 3; i++) {
+    ids.forEach((id) => room.pressNext(id));
+    assert.strictEqual(room.phase, 'guess');
+    room.endGuess();
+  }
+  room.advance(); // host
+  assert.strictEqual(room.phase, 'answer');
+  assert.strictEqual(room.asked, 2);
+  room.close();
+});
+
+test('census: no answers skips to next round, podium after last round', () => {
+  const { room, ids } = census();
+  room.setRounds(3);
+  room.start();
+  room.endAnswer();
+  assert.strictEqual(room.phase, 'answer');
+  room.endAnswer();
+  room.endAnswer();
+  assert.strictEqual(room.phase, 'podium');
+  assert.strictEqual(room.podium().length, ids.length);
+});
+
+test('ai: cleans model output into each game shape', () => {
+  assert.deepStrictEqual(
+    clean('probable', ['¿Quién es más probable que se duerma en el cine?', 'que baile solo.', 'baile solo', '', 3]),
+    ['se duerma en el cine', 'baile solo']
+  );
+  assert.deepStrictEqual(clean('census', 'nope'), []);
+});

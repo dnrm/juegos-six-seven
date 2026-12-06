@@ -1,3 +1,4 @@
+try { process.loadEnvFile(); } catch {} // .env is optional (OPENAI_API_KEY for AI questions)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -5,6 +6,7 @@ const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { WebSocketServer } = require('ws');
 const { Room } = require('./game');
+const { CensusRoom } = require('./census');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -49,8 +51,7 @@ const wss = new WebSocketServer({ server });
 const send = (ws, msg) => ws.readyState === 1 && ws.send(JSON.stringify(msg));
 
 function broadcast(entry) {
-  const state = entry.room.snapshot();
-  for (const ws of entry.sockets) send(ws, { t: 'state', state });
+  for (const ws of entry.sockets) send(ws, { t: 'state', state: entry.room.snapshot(ws.playerId) });
 }
 
 function closeRoom(entry) {
@@ -69,10 +70,11 @@ function attach(ws, entry) {
 }
 
 const handlers = {
-  host(ws) {
+  host(ws, { game }) {
     const code = newCode();
     const entry = { hostKey: crypto.randomUUID(), sockets: new Set() };
-    entry.room = new Room(code, () => broadcast(entry));
+    const Game = game === 'census' ? CensusRoom : Room;
+    entry.room = new Game(code, () => broadcast(entry));
     rooms.set(code, entry);
     ws.isHost = true;
     attach(ws, entry);
@@ -99,12 +101,14 @@ const handlers = {
     send(ws, { t: 'joined', code, playerId: player.id });
     broadcast(entry);
   },
-  vote(ws, { target }) { ws.entry?.room.vote(ws.playerId, target); },
+  vote(ws, { target }) { ws.entry?.room.vote?.(ws.playerId, target); },
+  answer(ws, { text }) { ws.entry?.room.answer?.(ws.playerId, text); },
+  guess(ws, { target }) { ws.entry?.room.guess?.(ws.playerId, target); },
   next(ws) {
-    const room = ws.entry?.room;
-    if (ws.isHost) { if (['results', 'wheel'].includes(room?.phase)) room.advance(); }
+    if (ws.isHost) ws.entry?.room.advance();
     else ws.entry?.room.pressNext(ws.playerId);
   },
+  source(ws, { source }) { if (ws.isHost) ws.entry?.room.setSource(source); },
   rounds(ws, { rounds }) { if (ws.isHost) ws.entry?.room.setRounds(rounds); },
   intensity(ws, { intensity }) { if (ws.isHost) ws.entry?.room.setIntensity(intensity); },
   start(ws) { if (ws.isHost) ws.entry?.room.start(); },

@@ -1,6 +1,6 @@
 # juegos six seven
 
-A hub of party games. The first game is **¿Quién es más probable?**: one shared screen hosts, and everyone plays from their phone over WebSockets.
+A hub of party games: **¿Quién es más probable?** and **Censo de amigos** (everyone answers in secret, then guesses who wrote each answer). One shared screen hosts, and everyone plays from their phone over WebSockets.
 
 ## Local
 
@@ -20,8 +20,12 @@ Vercel can't hold long-lived WebSocket connections, so this runs as one always-o
 2. In Railway, go to **New Project → Deploy from GitHub repo** and pick it. Railway detects Node, runs `npm start` and injects `PORT`.
 3. Go to **Settings → Networking → Generate Domain**. That URL is the hub. The QR code automatically points at `https://<domain>/play.html`.
 
-No env vars, no database. Rooms live in memory, so a redeploy ends games in progress.
+No database. Rooms live in memory, so a redeploy ends games in progress.
+
+## AI questions (optional)
+
+Put `OPENAI_API_KEY=...` in a `.env` file (or a Railway variable) and the lobby's **IA** option generates a fresh deck per game with OpenAI. `OPENAI_MODEL` overrides the default model (`gpt-5-mini`). Without a key the option is disabled.
 
 ## Edit content
 
-Questions and the 8 wheel challenges live in `content.js`.
+Questions for both games and the 8 wheel challenges live in `content.js`.

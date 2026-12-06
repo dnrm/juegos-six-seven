@@ -28,7 +28,20 @@
           </div>
           <div class="row" style="justify-content:space-between">
             <span class="row" style="gap:8px"><span class="pill">2+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
-            <button class="primary" data-act="create">Crear sala <span data-icon="arrow"></span></button>
+            <button class="primary" data-act="create" data-game="probable">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">¿Qué es lo más tonto en lo que has gastado dinero?</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Censo de amigos</h2>
+            <p class="muted">Todos responden en secreto. Luego se revela cada respuesta y adivinan quién la escribió.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 rondas</span></span>
+            <button class="primary" data-act="create" data-game="census">Crear sala <span data-icon="arrow"></span></button>
           </div>
         </article>
       </div>
@@ -71,7 +84,8 @@
       const b = e.target.closest('[data-act]');
       if (!b) return;
       const act = b.dataset.act;
-      if (act === 'create') api.send({ t: 'host' });
+      if (act === 'create') api.send({ t: 'host', game: b.dataset.game });
+      else if (act === 'source') api.send({ t: 'source', source: b.dataset.id });
       else if (act === 'intensity') api.send({ t: 'intensity', intensity: b.dataset.id });
       else if (act === 'rounds') api.send({ t: 'rounds', rounds: Number(b.dataset.n) });
       else if (act === 'close') api.send({ t: 'close' });
@@ -81,7 +95,8 @@
     function render(s) {
       if (s.phase !== 'podium') stopParty();
       if (s.phase !== 'question') stopTimer();
-      const key = s.phase + s.questionNumber;
+      const census = s.game === 'census';
+      const key = s.phase + s.questionNumber + (s.answer?.index || '');
       const online = s.players.filter((p) => p.connected).length;
       const roomPill = `<span class="pill">Sala <span class="num">${s.code}</span></span>`;
       const next = advanceHTML(s, `<button class="big primary" data-act="next">Siguiente ${icon('arrow')}</button>`);
@@ -106,7 +121,11 @@
               </div>
               <div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Número de rondas" data-part="rounds"></div>
-                <span class="muted">rondas de 3 preguntas</span>
+                <span class="muted">${census ? 'rondas, una pregunta cada una' : 'rondas de 3 preguntas'}</span>
+              </div>
+              <div class="row" style="gap:16px">
+                <div class="track" role="group" aria-label="Origen de las preguntas" data-part="source"></div>
+                <span class="muted" data-part="sourceHint"></span>
               </div>
               <div data-part="start"></div>
             </div>
@@ -114,10 +133,48 @@
           players: s.players.length ? playersHTML(s) : `<span class="waiting">${icon('users')} Esperando jugadores<span class="dots"></span></span>`,
           intensity: s.intensities.map((l) => `<button data-act="intensity" data-id="${l.id}" class="${l.id === s.intensity ? 'on' : ''} lvl-${l.id}" aria-pressed="${l.id === s.intensity}">${l.label}</button>`).join(''),
           intensityHint: esc(levelOf(s).hint),
+          source: sourceHTML(s),
+          sourceHint: esc(sourceHint(s)),
           rounds: s.roundOptions.map((n) => `<button data-act="rounds" data-n="${n}" class="${n === s.rounds ? 'on' : ''}" aria-pressed="${n === s.rounds}">${n}</button>`).join(''),
-          start: `<div class="row" style="gap:16px"><button class="big primary" data-act="start" ${online < 2 ? 'disabled' : ''}>Empezar ${icon('arrow')}</button>
-            <span class="muted">${online < 2 ? 'Se necesitan al menos 2 jugadores' : `${online} jugadores listos`}</span></div>`
+          start: `<div class="row" style="gap:16px"><button class="big primary" data-act="start" ${online < s.minPlayers ? 'disabled' : ''}>Empezar ${icon('arrow')}</button>
+            <span class="muted">${online < s.minPlayers ? `Se necesitan al menos ${s.minPlayers} jugadores` : `${online} jugadores listos`}</span></div>
+            ${s.error ? `<p class="error" role="alert" style="margin-top:12px">${esc(s.error)}</p>` : ''}`
         });
+      } else if (s.phase === 'generating') {
+        renderView(view, key, `${topbar(s, roomPill)}${generatingHTML()}`);
+      } else if (s.phase === 'answer') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          ${censusQuestionHTML(s)}
+          <p class="lede" style="margin-top:16px">Respondan en secreto desde su celular.</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="answered"></span>
+          </div>`, {
+          players: playersHTML(s, s.answered),
+          answered: `<span class="num">${s.answered.length}/${online}</span> respondieron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'guess') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="q-small">${censusQuestionHTML(s)}</div>
+          ${anonHTML(s)}
+          <div class="bar-track" style="margin-top:16px"><div class="bar-fill"></div></div>
+          ${tilesHTML(s)}
+          <p class="muted center" data-part="guessed"></p>`, { guessed: guessedText(s) });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'reveal') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <div class="q-small">${censusQuestionHTML(s)}</div>
+          ${anonHTML(s)}
+          ${tilesHTML(s)}
+          ${revealSummary(s)}
+          ${next}`, { nexts: nextsText(s) });
+        if (fresh && s.reveal.correct.length) setTimeout(() => $('.anon') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
       } else if (s.phase === 'question') {
         const fresh = renderView(view, key, `
           ${topbar(s, roomPill)}

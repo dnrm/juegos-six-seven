@@ -83,9 +83,21 @@ const levelOf = (s) => s.intensities.find((l) => l.id === s.intensity);
 const levelPill = (s) => `<span class="pill level lvl-${s.intensity}">${esc(levelOf(s).label)}</span>`;
 const topbar = (s, extra = '') => `<div class="topbar">
     <span class="brandmark">${icon('sparkle')} juegos six seven</span>
-    <span class="row">${extra}${s.questionNumber ? `${levelPill(s)}` : ''}${s.questionNumber ? `<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
-      <span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>` : ''}</span>
+    <span class="row">${extra}${s.questionNumber ? `${levelPill(s)}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
+      ${s.game === 'census'
+        ? (s.answer ? `<span class="pill">Respuesta <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
+        : `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>`}` : ''}</span>
   </div>`;
+
+// Lobby control: classic question bank or a fresh AI-generated deck.
+const sourceHTML = (s) => [['clasicas', 'Clásicas'], ['ia', `${icon('sparkle')} IA`]].map(([id, label]) => {
+  const off = id === 'ia' && !s.aiAvailable;
+  return `<button data-act="source" data-id="${id}" class="${id === s.source ? 'on' : ''}" aria-pressed="${id === s.source}" ${off ? 'disabled title="Agrega OPENAI_API_KEY al archivo .env"' : ''}>${label}</button>`;
+}).join('');
+const sourceHint = (s) => !s.aiAvailable ? 'Agrega OPENAI_API_KEY en .env para usar IA'
+  : s.source === 'ia' ? 'Preguntas nuevas cada partida, generadas con IA' : 'Preguntas escritas por nosotros';
+const generatingHTML = () => `<h1 class="title" style="margin-top:6vh">Generando <span class="serif tint-lavender">preguntas con IA</span></h1>
+  <p class="waiting" style="margin-top:20px">${icon('sparkle')} Un momento<span class="dots"></span></p>`;
 
 const playersHTML = (s, done = []) => s.players.map((p) =>
   `<span class="player ${p.connected ? '' : 'off'} ${done.includes(p.id) ? 'done' : ''}">
@@ -163,14 +175,15 @@ const medal = (place) => {
 
 function podiumHTML(s) {
   const [a, b, c, ...rest] = s.podium;
-  const plural = (n) => `voto${n === 1 ? '' : 's'}`;
+  const census = s.game === 'census';
+  const plural = (n) => `${census ? 'punto' : 'voto'}${n === 1 ? '' : 's'}`;
   const step = (p, cls, place) => p ? `<div class="step ${cls}">
       ${medal(place)}
       <div><div class="pname">${esc(p.name)}</div></div>
       <div class="votes">${p.votes}<small>${plural(p.votes)}</small></div>
     </div>` : '';
   return `<div class="podium-head">
-      <h1 class="title">¡${esc(a?.name || '')} es <span class="serif tint-lavender">el más probable!</span></h1>
+      <h1 class="title">¡${esc(a?.name || '')} ${census ? 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>' : 'es <span class="serif tint-lavender">el más probable!</span>'}</h1>
     </div>
     <div class="podium">${step(b, 'p2', 2)}${step(a, 'p1', 1)}${step(c, 'p3', 3)}</div>
     <ol class="rest">${rest.map((p, i) => `<li><span class="place">${i + 4}</span>
@@ -231,4 +244,42 @@ function stopParty() {
   sparkleTimers = [];
   document.querySelectorAll('.sparkle').forEach((el) => el.remove());
   document.body.classList.remove('party');
+}
+
+// ---------- Censo de amigos ----------
+const censusQuestionHTML = (s) => `<h1 class="q-title"><span class="serif">${esc(s.question)}</span></h1>`;
+
+// The anonymous answer; after the reveal the same card turns pastel and names the author.
+const anonHTML = (s) => s.reveal
+  ? `<div class="card pastel lavender anon reveal-in">
+      <p class="anon-label">Lo escribió</p>
+      <p class="anon-author num">${esc(s.reveal.authorName)}</p>
+      <p class="anon-text">“${esc(s.answer.text)}”</p>
+    </div>`
+  : `<div class="card anon">
+      <p class="anon-label muted">Respuesta anónima</p>
+      <p class="anon-text">${esc(s.answer.text)}</p>
+    </div>`;
+
+// Name grid: the options on the guess screen, guess counts on the reveal.
+function tilesHTML(s) {
+  const r = s.reveal;
+  return `<div class="tiles">${s.players.map((p) => {
+    const count = r?.tally.find((t) => t.id === p.id)?.count ?? 0;
+    return `<div class="tile ${r && p.id === r.authorId ? 'author' : ''}">
+      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+      <span class="grow">${esc(p.name)}</span>${r ? `<span class="num tile-count">${count}</span>` : ''}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+const guessedText = (s) => `<span class="num">${s.guessed.length}</span> de <span class="num">${s.voters}</span> jugadores votaron`;
+
+function revealSummary(s) {
+  const r = s.reveal, name = (id) => esc(s.players.find((p) => p.id === id)?.name || '');
+  const right = r.correct.length
+    ? `<span class="pill gain">${icon('check')} ${r.correct.map(name).join(', ')} <span class="num">+${s.points.correct}</span></span>`
+    : `<span class="pill">Nadie adivinó</span>`;
+  const fooled = r.fooled ? `<span class="pill gain">${esc(r.authorName)} engañó a <span class="num">${r.fooled}</span> <span class="num">+${r.fooled * s.points.fool}</span></span>` : '';
+  return `<div class="row center reveal-sum">${right}${fooled}</div>`;
 }

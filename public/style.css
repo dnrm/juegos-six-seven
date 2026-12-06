@@ -146,7 +146,9 @@ label { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
 .track button { min-height: 44px; padding: 8px 22px; background: transparent; color: var(--muted); font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
 .track button:hover { color: var(--text); background: transparent; }
 .track button.on { background: var(--text); color: var(--ink); }
-.track button[data-act="intensity"] { font-family: var(--sans); font-weight: 600; font-size: 1rem; }
+.track button[data-act="intensity"], .track button[data-act="source"] { font-family: var(--sans); font-weight: 600; font-size: 1rem; }
+.track button.on[data-act="source"] .icon { color: var(--ink); }
+.track button[data-act="source"] .icon { color: var(--lavender); }
 .track button.on.lvl-suave { background: var(--pistachio); }
 .track button.on.lvl-medio { background: var(--lavender); }
 .track button.on.lvl-picante { background: var(--rose); }
@@ -198,6 +200,26 @@ label { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
 
 .advance { display: grid; gap: 10px; justify-items: center; text-align: center; margin-top: 8px; }
 .advance .muted { font-size: 0.95rem; }
+
+/* ---------- censo de amigos ---------- */
+.anon { margin-top: 24px; text-align: center; display: grid; gap: 6px; padding: clamp(22px, 4vw, 40px); }
+.anon-label { font-size: 0.95rem; font-weight: 500; }
+.anon-text { font-weight: 600; font-size: clamp(1.4rem, 3.6vw, 2.6rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.anon-author { font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1; }
+.anon.pastel .anon-text { font-family: var(--serif); font-weight: 400; font-size: clamp(1.2rem, 2.8vw, 1.9rem); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 16px 0; }
+.tile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 18px 10px 12px; border-radius: 20px; border: 1px solid var(--line); font-weight: 600; font-size: 1.1rem; animation: enter 0.5s var(--ease) both; }
+.tile .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-count { font-size: 1.8rem; line-height: 1; }
+.tile.author { background: var(--lavender); color: var(--ink); border-color: transparent; }
+.tile.author .avatar { background: var(--ink); color: var(--lavender); }
+.pill.gain { background: var(--pistachio); color: var(--ink); border-color: transparent; font-weight: 600; }
+.reveal-sum { margin: 4px 0 20px; }
+.result-line { font-size: clamp(1.8rem, 7vw, 2.4rem); margin-bottom: 16px; color: var(--muted); }
+.result-line.win { color: var(--pistachio); }
+.result-line .num { color: var(--text); }
+.tv .anon-text { font-size: clamp(2rem, 4vw, 3.6rem); }
+.tv .tile { font-size: 1.4rem; }
 
 /* ---------- wheel ---------- */
 .wheel-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: clamp(20px, 4vw, 56px); align-items: center; }

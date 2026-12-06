@@ -105,6 +105,52 @@ const QUESTIONS = {
   ]
 };
 
+// Censo de amigos: open questions everyone answers in secret. 10+ per level (max 10 rounds).
+const CENSUS_QUESTIONS = {
+  suave: [
+    '¿Cuál es tu comida favorita de toda la vida?',
+    '¿Qué caricatura veías de niño sin falta?',
+    '¿Qué superpoder elegirías?',
+    '¿Cuál es tu canción para cantar en la regadera?',
+    '¿Qué harías con un día libre sin celular?',
+    '¿A qué lugar del mundo te irías mañana mismo?',
+    '¿Qué animal serías?',
+    '¿Cuál es tu antojo de medianoche?',
+    '¿Qué querías ser de grande cuando eras niño?',
+    '¿Cuál es tu emoji más usado?',
+    '¿Qué película podrías ver mil veces?',
+    '¿Qué talento inútil tienes?'
+  ],
+  medio: [
+    '¿Qué es lo más tonto en lo que has gastado dinero?',
+    '¿Cuál fue tu apodo más vergonzoso?',
+    '¿Cuál es la peor excusa que has dado para no ir a algo?',
+    '¿Qué es lo más raro que has comido?',
+    '¿Cuál es tu placer culpable?',
+    '¿Qué es lo más ridículo que has buscado en Google?',
+    '¿Cuál fue tu peor corte de pelo?',
+    '¿Qué es lo más vergonzoso que te ha pasado en público?',
+    '¿Qué app usas más de lo que admitirías?',
+    '¿Cuál ha sido tu peor trabajo?',
+    '¿Qué mentira piadosa dices seguido?',
+    '¿Cuál es la cosa más infantil que todavía haces?'
+  ],
+  picante: [
+    '¿Cuál fue tu peor cita?',
+    '¿Qué es lo más atrevido que has hecho por amor?',
+    '¿Qué es lo que nunca le contarías a tu mamá?',
+    '¿Cuál es tu red flag más grande?',
+    '¿Qué es lo más loco que has hecho en una fiesta?',
+    '¿Cuál es la peor frase para ligar que has usado?',
+    '¿Qué secreto guardas de tu adolescencia?',
+    '¿Qué es lo más celoso que has hecho?',
+    '¿Cuál es el mensaje que más te arrepientes de haber mandado?',
+    '¿Qué es lo primero que te fijas en alguien que te gusta?',
+    '¿Cuál fue tu ruptura más dramática?',
+    '¿Qué es lo más vergonzoso que tienes en tu galería?'
+  ]
+};
+
 const INTENSITIES = [
   { id: 'suave', label: 'Suave', hint: 'Preguntas tiernas, para cualquier grupo' },
   { id: 'medio', label: 'Medio', hint: 'Chistosas, un poquito comprometedoras' },
@@ -123,4 +169,4 @@ const CHALLENGES = [
   { label: 'Galería', text: 'Enseña la última foto de tu galería' }
 ];
 
-module.exports = { QUESTIONS, INTENSITIES, CHALLENGES };
+module.exports = { QUESTIONS, CENSUS_QUESTIONS, INTENSITIES, CHALLENGES };

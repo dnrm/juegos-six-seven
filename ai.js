@@ -1,0 +1,59 @@
+// AI question mode: asks OpenAI for a fresh deck. Needs OPENAI_API_KEY (OPENAI_MODEL optional).
+const { INTENSITIES } = require('./content');
+
+const MODEL = process.env.OPENAI_MODEL || 'gpt-5-mini';
+
+const PROMPTS = {
+  probable: (n) => `Escribe ${n} frases para el juego de fiesta "¿Quién es más probable?". Cada frase completa "¿Quién es más probable que ___?": empieza con un verbo en subjuntivo y en minúscula, sin "que" al inicio, sin signos de interrogación, máximo 14 palabras. Ejemplos: "se quede dormido en su propia fiesta", "mande un mensaje al grupo equivocado".`,
+  census: (n) => `Escribe ${n} preguntas abiertas para el juego de fiesta "Censo de amigos": cada jugador responde en secreto desde su celular y luego los demás adivinan quién escribió cada respuesta. Preguntas personales que provoquen respuestas distintas, chistosas o reveladoras, que se contesten en una frase corta. Ejemplos: "¿Qué es lo más tonto en lo que has gastado dinero?", "¿Cuál fue tu apodo más vergonzoso?".`
+};
+
+// Model output is untrusted: keep non-empty, unique, short strings in the shape each game expects.
+function clean(game, list) {
+  const seen = new Set();
+  return (Array.isArray(list) ? list : [])
+    .filter((q) => typeof q === 'string')
+    .map((q) => q.trim().slice(0, 160))
+    .map((q) => game === 'probable'
+      ? q.replace(/^¿?\s*(quién es más probable\s+)?que\s+/i, '').replace(/[?¿.\s]+$/, '')
+      : q)
+    .filter((q) => q && !seen.has(q.toLowerCase()) && seen.add(q.toLowerCase()));
+}
+
+async function generateQuestions(game, intensity, count) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error('OPENAI_API_KEY is not set');
+  const level = INTENSITIES.find((l) => l.id === intensity);
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(45_000),
+    body: JSON.stringify({
+      model: MODEL,
+      messages: [
+        { role: 'system', content: 'Eres un guionista de juegos de fiesta para grupos de amigos. Escribes en español latinoamericano, natural y chistoso. Nada ofensivo hacia grupos de personas.' },
+        { role: 'user', content: `${PROMPTS[game](count)} Intensidad "${level.label}": ${level.hint}. Que no se repitan entre sí.` }
+      ],
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'questions',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: { questions: { type: 'array', items: { type: 'string' } } },
+            required: ['questions'],
+            additionalProperties: false
+          }
+        }
+      }
+    })
+  });
+  if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  const questions = clean(game, JSON.parse(data.choices?.[0]?.message?.content || '{}').questions);
+  if (!questions.length) throw new Error('OpenAI returned no usable questions');
+  return questions.slice(0, count); // fewer than asked is fine: decks cycle
+}
+
+module.exports = { generateQuestions, clean };

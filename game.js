@@ -1,5 +1,6 @@
 const crypto = require('crypto');
-const { QUESTIONS, INTENSITIES, CHALLENGES } = require('./content');
+const { QUESTIONS, CENSUS_QUESTIONS, INTENSITIES, CHALLENGES } = require('./content');
+const { generateQuestions } = require('./ai');
 
 const QUESTION_MS = 30_000;
 const PER_ROUND = 3;
@@ -15,13 +16,16 @@ const shuffle = (a) => {
 };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-class Room {
+// Lobby, players, question source, "Siguiente" presses and the podium: shared by every game.
+class BaseRoom {
   constructor(code, onChange = () => {}) {
     this.code = code;
     this.onChange = onChange;
     this.players = new Map(); // id -> { id, name, connected }
     this.rounds = 5;
     this.intensity = 'medio';
+    this.source = 'clasicas'; // or 'ia'
+    this.error = null;
     this.reset();
   }
 
@@ -31,12 +35,8 @@ class Room {
     this.asked = 0;
     this.question = null;
     this.deadline = 0;
-    this.votes = new Map(); // voterId -> targetId
-    this.tally = [];
-    this.totals = new Map(); // playerId -> votes received all game
-    this.roundVotes = new Map(); // playerId -> votes received this round
+    this.totals = new Map(); // playerId -> podium score
     this.nexts = new Set();
-    this.wheel = null;
   }
 
   connected() {
@@ -67,13 +67,13 @@ class Room {
     const p = this.players.get(playerId);
     if (!p) return;
     p.connected = false;
-    if (this.phase === 'question') this.maybeEndQuestion();
-    else if (this.phase === 'results' || this.phase === 'wheel') this.maybeAdvance();
+    if (this.advancePhases.includes(this.phase)) this.maybeAdvance();
+    else this.onDisconnect();
     this.changed();
   }
 
   setIntensity(id) {
-    if (this.phase === 'lobby' && QUESTIONS[id]) this.intensity = id;
+    if (this.phase === 'lobby' && INTENSITIES.some((l) => l.id === id)) this.intensity = id;
     this.changed();
   }
 
@@ -82,15 +82,131 @@ class Room {
     this.changed();
   }
 
-  totalQuestions() {
+  setSource(source) {
+    if (this.phase === 'lobby' && ['clasicas', 'ia'].includes(source)) this.source = source;
+    this.error = null;
+    this.changed();
+  }
+
+  async start() {
+    if (this.phase !== 'lobby') return;
+    for (const p of this.players.values()) if (!p.connected) this.players.delete(p.id);
+    if (this.players.size < this.minPlayers) return this.changed();
+    this.error = null;
+    if (this.source !== 'ia') {
+      this.deck = shuffle(this.bank[this.intensity]);
+      return this.begin();
+    }
+    this.phase = 'generating';
+    this.changed();
+    try {
+      const deck = await generateQuestions(this.kind, this.intensity, this.questionCount());
+      if (this.phase !== 'generating') return; // room closed meanwhile
+      this.deck = deck;
+      this.begin();
+    } catch (err) {
+      console.error('AI questions failed:', err.message);
+      if (this.phase !== 'generating') return;
+      this.phase = 'lobby';
+      this.error = 'No se pudieron generar preguntas con IA. Intenta otra vez o usa las clásicas.';
+      this.changed();
+    }
+  }
+
+  needed() {
+    return Math.max(1, Math.min(3, this.connected().length));
+  }
+
+  pressNext(playerId) {
+    if (!this.advancePhases.includes(this.phase) || !this.players.has(playerId)) return;
+    this.nexts.add(playerId);
+    if (!this.maybeAdvance()) this.changed();
+  }
+
+  maybeAdvance() {
+    const online = [...this.nexts].filter((id) => this.players.get(id)?.connected).length;
+    if (online >= this.needed()) {
+      this.advance();
+      return true;
+    }
+    return false;
+  }
+
+  podium() {
+    return [...this.players.values()]
+      .map((p) => ({ id: p.id, name: p.name, votes: this.totals.get(p.id) || 0 }))
+      .sort((a, b) => b.votes - a.votes)
+      .slice(0, 5);
+  }
+
+  finish() {
+    clearTimeout(this.timer);
+    this.phase = 'podium';
+    this.changed();
+  }
+
+  playAgain() {
+    if (this.phase !== 'podium') return;
+    this.reset();
+    this.changed();
+  }
+
+  close() {
+    clearTimeout(this.timer);
+    this.phase = 'closed';
+  }
+
+  changed() {
+    this.onChange(this);
+  }
+
+  snapshot() {
+    return {
+      game: this.kind,
+      code: this.code,
+      phase: this.phase,
+      rounds: this.rounds,
+      intensity: this.intensity,
+      intensities: INTENSITIES,
+      roundOptions: ROUND_OPTIONS,
+      source: this.source,
+      aiAvailable: Boolean(process.env.OPENAI_API_KEY),
+      error: this.error,
+      minPlayers: this.minPlayers,
+      players: [...this.players.values()],
+      question: this.question,
+      remainingMs: this.deadline ? Math.max(0, this.deadline - Date.now()) : 0,
+      nexts: [...this.nexts],
+      needed: this.needed(),
+      podium: this.phase === 'podium' ? this.podium() : []
+    };
+  }
+}
+
+// ¿Quién es más probable?
+class Room extends BaseRoom {
+  kind = 'probable';
+  minPlayers = 2;
+  bank = QUESTIONS;
+  advancePhases = ['results', 'wheel'];
+
+  reset() {
+    super.reset();
+    this.votes = new Map(); // voterId -> targetId
+    this.tally = [];
+    this.roundVotes = new Map(); // playerId -> votes received this round
+    this.wheel = null;
+  }
+
+  onDisconnect() {
+    if (this.phase === 'question') this.maybeEndQuestion();
+  }
+
+  questionCount() {
     return this.rounds * PER_ROUND;
   }
 
-  start() {
-    if (this.phase !== 'lobby') return;
-    for (const p of this.players.values()) if (!p.connected) this.players.delete(p.id);
-    if (this.players.size < 2) return;
-    this.deck = shuffle(QUESTIONS[this.intensity]);
+  begin() {
     this.nextQuestion();
   }
 
@@ -124,6 +240,7 @@ class Room {
   endQuestion() {
     if (this.phase !== 'question') return;
     clearTimeout(this.timer);
+    this.deadline = 0;
     const counts = new Map();
     for (const t of this.votes.values()) counts.set(t, (counts.get(t) || 0) + 1);
     for (const [id, n] of counts) {
@@ -138,35 +255,15 @@ class Room {
     this.changed();
   }
 
-  needed() {
-    return Math.max(1, Math.min(3, this.connected().length));
-  }
-
-  pressNext(playerId) {
-    if (!['results', 'wheel'].includes(this.phase) || !this.players.has(playerId)) return;
-    this.nexts.add(playerId);
-    if (!this.maybeAdvance()) this.changed();
-  }
-
-  maybeAdvance() {
-    const online = [...this.nexts].filter((id) => this.players.get(id)?.connected).length;
-    if (online >= this.needed()) {
-      this.advance();
-      return true;
-    }
-    return false;
-  }
-
   advance() {
+    if (!this.advancePhases.includes(this.phase)) return;
     this.nexts = new Set();
     if (this.phase === 'results') {
       if (this.asked % PER_ROUND === 0) return this.spinWheel();
       return this.nextQuestion();
     }
-    if (this.phase === 'wheel') {
-      if (this.asked >= this.totalQuestions()) return this.finish();
-      return this.nextQuestion();
-    }
+    if (this.asked >= this.questionCount()) return this.finish();
+    return this.nextQuestion();
   }
 
   victim() {
@@ -177,67 +274,29 @@ class Room {
 
   spinWheel() {
     const victimId = this.victim();
-    const challengeIndex = Math.floor(Math.random() * CHALLENGES.length);
     this.wheel = {
       id: crypto.randomUUID(),
       victimId,
       victimName: this.players.get(victimId).name,
-      challengeIndex
+      challengeIndex: Math.floor(Math.random() * CHALLENGES.length)
     };
     this.roundVotes = new Map();
     this.phase = 'wheel';
     this.changed();
   }
 
-  podium() {
-    return [...this.players.values()]
-      .map((p) => ({ id: p.id, name: p.name, votes: this.totals.get(p.id) || 0 }))
-      .sort((a, b) => b.votes - a.votes)
-      .slice(0, 5);
-  }
-
-  finish() {
-    this.phase = 'podium';
-    this.changed();
-  }
-
-  playAgain() {
-    if (this.phase !== 'podium') return;
-    this.reset();
-    this.changed();
-  }
-
-  close() {
-    clearTimeout(this.timer);
-  }
-
-  changed() {
-    this.onChange(this);
-  }
-
   snapshot() {
     return {
-      code: this.code,
-      phase: this.phase,
-      rounds: this.rounds,
-      intensity: this.intensity,
-      intensities: INTENSITIES,
-      roundOptions: ROUND_OPTIONS,
-      players: [...this.players.values()],
+      ...super.snapshot(),
       questionNumber: this.asked,
-      totalQuestions: this.totalQuestions(),
+      totalQuestions: this.questionCount(),
       round: Math.ceil(this.asked / PER_ROUND),
-      question: this.question,
-      remainingMs: this.phase === 'question' ? Math.max(0, this.deadline - Date.now()) : 0,
       voted: [...this.votes.keys()],
       tally: this.tally,
-      nexts: [...this.nexts],
-      needed: this.needed(),
       wheel: this.wheel,
-      challenges: CHALLENGES,
-      podium: this.phase === 'podium' ? this.podium() : []
+      challenges: CHALLENGES
     };
   }
 }
 
-module.exports = { Room, QUESTION_MS, PER_ROUND };
+module.exports = { BaseRoom, Room, QUESTION_MS, PER_ROUND, shuffle };
