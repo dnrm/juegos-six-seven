@@ -81,6 +81,18 @@ const handlers = {
     send(ws, { t: 'hosted', code, hostKey: entry.hostKey });
     broadcast(entry);
   },
+  // Same room code and players, different game.
+  switch(ws, { game }) {
+    const entry = ws.entry;
+    if (!ws.isHost || !entry) return;
+    const old = entry.room;
+    old.close();
+    const Game = game === 'census' ? CensusRoom : Room;
+    entry.room = new Game(old.code, () => broadcast(entry));
+    for (const p of old.connected()) entry.room.players.set(p.id, p);
+    Object.assign(entry.room, { rounds: old.rounds, intensity: old.intensity, source: old.source });
+    broadcast(entry);
+  },
   rehost(ws, { code, hostKey }) {
     const entry = rooms.get(code);
     if (!entry || entry.hostKey !== hostKey) return send(ws, { t: 'error', msg: 'nohost' });

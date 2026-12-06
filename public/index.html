@@ -17,6 +17,10 @@
         <h1 class="wordmark">juegos <span class="serif">six seven</span></h1>
         <p class="lede" style="margin-top:20px">Juegos para la fiesta. Una pantalla para todos y cada quien juega desde su celular.</p>
       </div>
+      <div id="room-bar" class="row hidden" style="gap:12px;margin-bottom:20px">
+        <span class="pill">Sala <span class="num" id="room-code"></span> abierta con tus jugadores</span>
+        <button class="outline" data-act="close">Cerrar sala</button>
+      </div>
       <div class="games">
         <article class="card game">
           <div class="art">
@@ -59,8 +63,21 @@
 
     const api = connect((api) => { if (session) api.send({ t: 'rehost', ...session }); }, onMsg);
 
+    let inHub = false; // host peeked at the hub but the room (and its players) stays alive
+    const roomBar = $('#room-bar');
+
+    function peekHub() {
+      inHub = true;
+      stopTimer(); stopParty(); forceRerender();
+      view.classList.add('hidden');
+      hub.classList.remove('hidden');
+      roomBar.classList.remove('hidden');
+      $('#room-code').textContent = session.code;
+    }
+
     function showHub() {
-      session = null;
+      session = null; inHub = false;
+      roomBar.classList.add('hidden');
       localStorage.removeItem('host');
       stopTimer(); stopParty(); forceRerender();
       view.classList.add('hidden');
@@ -73,7 +90,7 @@
         localStorage.setItem('host', JSON.stringify(session));
       } else if (m.t === 'closed' || (m.t === 'error' && m.msg === 'nohost')) {
         showHub();
-      } else if (m.t === 'state') {
+      } else if (m.t === 'state' && !inHub) {
         hub.classList.add('hidden');
         view.classList.remove('hidden');
         render(m.state);
@@ -85,7 +102,9 @@
       if (!b) return;
       const act = b.dataset.act;
       if ((act === 'lobby' || act === 'close') && view.querySelector('.quit[data-act="lobby"]') && !confirm('¿Terminar la partida?')) return;
-      if (act === 'create') api.send({ t: 'host', game: b.dataset.game });
+      if (act === 'create' && session) { inHub = false; roomBar.classList.add('hidden'); api.send({ t: 'switch', game: b.dataset.game }); }
+      else if (act === 'create') api.send({ t: 'host', game: b.dataset.game });
+      else if (act === 'hub') peekHub();
       else if (act === 'source') api.send({ t: 'source', source: b.dataset.id });
       else if (act === 'intensity') api.send({ t: 'intensity', intensity: b.dataset.id });
       else if (act === 'rounds') api.send({ t: 'rounds', rounds: Number(b.dataset.n) });
@@ -215,7 +234,7 @@
           ${podiumHTML(s)}
           <div class="row center">
             <button class="big primary" data-act="again">${icon('again')} Jugar otra vez</button>
-            <button class="big outline" data-act="close">${icon('home')} Volver al inicio</button>
+            <button class="big outline" data-act="hub">${icon('home')} Volver al inicio</button>
           </div>`);
         if (fresh) celebrate();
       }
