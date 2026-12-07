@@ -8,7 +8,7 @@ const PROMPTS = {
   census: (n) => `Escribe ${n} preguntas abiertas para el juego de fiesta "Censo de amigos": cada jugador responde en secreto desde su celular y luego los demás adivinan quién escribió cada respuesta. Preguntas personales que provoquen respuestas distintas, chistosas o reveladoras, que se contesten en una frase corta. Ejemplos: "¿Qué es lo más tonto en lo que has gastado dinero?", "¿Cuál fue tu apodo más vergonzoso?".`,
   duel: (n) => `Escribe ${n} frases para el juego de fiesta "Duelo de ingenio": dos jugadores completan la misma frase con la respuesta más chistosa y el resto vota. Frases cortas tipo título, sin signos de interrogación, que inviten a respuestas creativas y absurdas. Ejemplos: "Lo peor que puedes escuchar en una entrevista de trabajo", "Un superpoder completamente inútil".`,
   excuse: (n) => `Escribe ${n} situaciones incómodas para el juego de fiesta "Generador de excusas": todos reciben la misma situación y deben inventar una excusa. En segunda persona y pasado, sin signos de interrogación, máximo 16 palabras. Ejemplos: "Llegaste tres horas tarde a tu propia boda", "Le diste like a una foto de tu ex de 2018".`,
-  worst: (n) => `Escribe ${n} mensajes de chat para el juego de fiesta "La peor respuesta": los jugadores escriben la peor respuesta posible. Formato exacto "Remitente: mensaje", con el remitente en segunda persona o un rol. Mezcla parejas, entrevistas de trabajo, servicio al cliente, primeras citas, papás. Ejemplos: "Tu pareja: Tenemos que hablar de nuestra relación", "Reclutador: ¿Por qué deberíamos contratarte?".`,
+  worst: (n) => `Escribe ${n} mensajes de chat para el juego de fiesta "La peor respuesta": los jugadores escriben la peor respuesta posible. Formato exacto "Remitente: mensaje" (máximo 120 caracteres), con el remitente en segunda persona o un rol. Mezcla parejas, entrevistas de trabajo, servicio al cliente, primeras citas, papás. Ejemplos: "Tu pareja: Tenemos que hablar de nuestra relación", "Reclutador: ¿Por qué deberíamos contratarte?".`,
   opinion: (n) => `Escribe ${n} temas para el juego de fiesta "Opinión impopular": cada jugador escribe en secreto una opinión impopular sobre el tema. Completa "Una opinión impopular sobre ___": en minúscula, con artículo, máximo 6 palabras. Ejemplos: "la comida", "los audios de WhatsApp".`,
   redflag: (n) => `Escribe ${n} personajes para el juego de fiesta "Red Flag": cada jugador inventa un perfil de citas para el personaje y otro le agrega una red flag. Completa "Crea el perfil de citas de ___": en minúscula, con artículo, máximo 8 palabras. Ejemplos: "un vampiro de 600 años", "un coach de vida".`
   ,apology: (n) => `Escribe ${n} escándalos absurdos y cotidianos para el juego de fiesta "Video de disculpa": un influencer fue expuesto y debe grabar un video de disculpa. Una oración en segunda persona y pasado ("Te expusieron por…", "Se filtró que…", "Te cacharon…"), cómica y nada grave, máximo 18 palabras. Ejemplos: "Te expusieron por calentar café de especialidad en el microondas", "Se supo que dejas en visto a tu mamá pero le contestas a la pizzería".`
@@ -19,7 +19,8 @@ function clean(game, list) {
   const seen = new Set();
   return (Array.isArray(list) ? list : [])
     .filter((q) => typeof q === 'string')
-    .map((q) => q.trim().slice(0, 160))
+    .map((q) => q.trim())
+    .filter((q) => q.length <= 200) // drop over-long ones instead of cutting mid-sentence
     .map((q) => game === 'probable'
       ? q.replace(/^¿?\s*(quién es más probable\s+)?que\s+/i, '').replace(/[?¿.\s]+$/, '')
       : q)
