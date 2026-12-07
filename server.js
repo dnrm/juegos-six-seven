@@ -101,7 +101,7 @@ const handlers = {
     const Game = GAMES[game] || Room;
     entry.room = new Game(old.code, () => broadcast(entry));
     for (const p of old.connected()) entry.room.players.set(p.id, p);
-    Object.assign(entry.room, { rounds: old.rounds, intensity: old.intensity, source: old.source });
+    Object.assign(entry.room, { rounds: old.rounds, intensity: old.intensity, source: old.source, ads: old.ads });
     broadcast(entry);
   },
   rehost(ws, { code, hostKey }) {
@@ -138,6 +138,8 @@ const handlers = {
   source(ws, { source }) { if (ws.isHost) ws.entry?.room.setSource(source); },
   rounds(ws, { rounds }) { if (ws.isHost) ws.entry?.room.setRounds(rounds); },
   intensity(ws, { intensity }) { if (ws.isHost) ws.entry?.room.setIntensity(intensity); },
+  ads(ws) { if (ws.isHost) ws.entry?.room.cycleAds(); },
+  skip(ws) { if (ws.isHost) ws.entry?.room.skip(); },
   start(ws) { if (ws.isHost) ws.entry?.room.start(); },
   again(ws) { if (ws.isHost) ws.entry?.room.playAgain(); },
   lobby(ws) { if (ws.isHost) ws.entry?.room.toLobby(); },

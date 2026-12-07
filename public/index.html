@@ -240,6 +240,7 @@
     }
 
     function showHub() {
+      showAds(null);
       session = null; inHub = false;
       roomBar.classList.add('hidden');
       localStorage.removeItem('host');
@@ -258,6 +259,7 @@
         hub.classList.add('hidden');
         view.classList.remove('hidden');
         render(m.state);
+        showAds(m.state, () => api.send({ t: 'ads' }));
       }
     }
 
@@ -591,7 +593,7 @@
             <div class="stack" style="gap:20px">
               <h1 class="title">Ruleta <span class="serif tint-pistachio">de retos</span></h1>
               <p class="muted">Fin de la ronda ${s.round}. Quien recibió más votos en esta ronda cumple el reto.</p>
-              <div id="challenge">${challengePending(s)}</div>
+              <div id="challenge">${challengePending()}</div>
               ${next}
             </div>
           </div>`, { nexts: nextsText(s) });
@@ -604,7 +606,7 @@
             <div class="stack" style="gap:20px">
               <h1 class="title">Ruleta <span class="serif tint-lavender">de disculpas</span></h1>
               <p class="muted">La ruleta elige a quién expusieron. Los demás son el internet.</p>
-              <div id="challenge">${challengePending(s)}</div>
+              <div id="challenge">${challengePending()}</div>
             </div>
           </div>`);
         if (fresh) spinWheel(s, '#challenge');

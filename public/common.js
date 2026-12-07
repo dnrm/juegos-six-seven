@@ -157,7 +157,7 @@ const quitHTML = (s) => s.phase === 'podium' ? '' : s.phase === 'lobby'
   : `<button class="outline quit" data-act="lobby">${icon('again')} Volver al lobby</button><button class="outline quit" data-act="hub">${icon('users')} Cambiar de juego</button><button class="outline quit" data-act="close">${icon('home')} Salir</button>`;
 const topbar = (s, extra = '') => `<div class="topbar">
     <span class="brandmark">${icon('sparkle')} juegos six seven</span>
-    <span class="row">${extra}${quitHTML(s)}${s.questionNumber ? `${s.settings.includes('intensity') ? levelPill(s) : ''}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
+    <span class="row">${extra}${s.remainingMs ? `<button class="outline quit" data-act="skip">Saltar</button>` : ''}${quitHTML(s)}${s.questionNumber ? `${s.settings.includes('intensity') ? levelPill(s) : ''}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
       ${s.game === 'census' || s.game === 'opinion'
         ? (s.answer ? `<span class="pill">${s.game === 'opinion' ? 'Opinión' : 'Respuesta'} <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
         : s.game === 'redflag' ? (s.date ? `<span class="pill">Cita <span class="num">${s.date.index}/${s.date.total}</span></span>` : '')
@@ -213,8 +213,7 @@ function wheelHTML(s) {
     </div>`;
 }
 
-const challengePending = (s) => `<div class="card challenge waiting-card">
-    <p class="who num" style="color:var(--text)">${esc(s.wheel.victimName)}</p>
+const challengePending = () => `<div class="card challenge waiting-card">
     <p class="waiting">Girando<span class="dots"></span></p>
   </div>`;
 const challengeCard = (s) => {
@@ -236,6 +235,8 @@ function spinWheel(s, slot) {
     const el = $(slot);
     if (!el) return;
     el.innerHTML = challengeCard(s);
+    const h = $('h1[data-reveal]');
+    if (h) h.innerHTML = h.dataset.reveal;
     burst();
     sfx.reveal();
     sparkles(16);
@@ -486,4 +487,65 @@ function storiesHTML(s, { pick = false } = {}) {
     return `<${tag} class="card pastel ballot-card ${cls}" style="--c:${PASTELS[i % PASTELS.length]};animation-delay:${i * 0.06}s" ${pick ? `data-act="pick" data-side="${i}"` : ''}>
       <p class="duel-text">${st.lines.map(esc).join(' ')}</p>${meta}</${tag}>`;
   }).join('')}</div>`;
+}
+
+// Fake satire ads (host setting: off / tiernos / picantes). Same banner on the TV and every phone.
+const ADS = {
+  tiernos: [
+    ['🐹', 'Hámster Motivacional™', 'Te mira fijo mientras haces tus tareas. No juzga. (Sí juzga.)'],
+    ['🧦', 'Calcetines Gemelos', 'Garantizamos que nunca se separan. Ni en la lavadora. Ni en la muerte.'],
+    ['🍞', 'Pan Abrazable', 'Esponjoso, tibio y no te deja en visto.'],
+    ['🐌', 'Caracol Express', 'Entregas en 6 a 7 semanas. Con mucho cariño.'],
+    ['☁️', 'Nube Personal', 'Sombra portátil para tus días de drama. Llueve solo si tú lloras.'],
+    ['🦆', 'Pato de Hule Terapeuta', 'Escucha tus problemas por $0. Responde "cuac". Igual que tu ex.'],
+    ['🧸', 'Osito Contador', 'Lleva la cuenta de cuántos abrazos debes. Vas en negativo.'],
+    ['🌱', 'Plantita Que No Se Muere', 'Es de plástico. Pero tú no lo sabías y estabas orgulloso.']
+  ],
+  picantes: [
+    ['🍆', 'Berenjenas Orgánicas Premium', 'Tamaño "dice que no importa". Envío discreto en caja de cereal.'],
+    ['🍑', 'Duraznos Firmes S.A.', 'Apretables. Jugosos. 100% legales en 49 estados.'],
+    ['🕯️', 'Velas "Ya Llegó Mi Roomie"', 'Aroma a sábanas recién cambiadas y excusas rápidas.'],
+    ['💋', 'Labial a Prueba de Cuello', 'Para que tu mamá no pregunte en la cena del domingo.'],
+    ['🛏️', 'Colchón Anti-Rechinido™', 'Tus vecinos ya saben demasiado. Ya no más.'],
+    ['🔥', 'Tinder para Ex', 'Solo te muestra gente que ya te bloqueó. Revive la decepción.'],
+    ['🍌', 'Plátanos Curvos Bio', 'Ergonómicos. Preguntados por tu tía. Recomendados por ninguna nutrióloga.'],
+    ['📵', 'Modo Avión Emocional', 'Apaga el celular a las 2 a.m. antes de mandarle "¿despierta?" a quien no debes.'],
+    ['🧴', 'Loción "Huele a Que Sí"', 'Notas de vainilla, cuero y malas decisiones.'],
+    ['🥵', 'Clases de Baile Sensual para Papás', 'Avergüenza a tus hijos en cualquier boda. Primera clase gratis.']
+  ]
+};
+let adEl, adTimer, adLevel, adToggle;
+function showAds(s, onCycle) {
+  const level = s?.ads && s.ads !== 'off' ? s.ads : null;
+  if (onCycle && s) {
+    if (!adToggle) {
+      adToggle = document.createElement('button');
+      adToggle.className = 'outline mute ads-toggle';
+      adToggle.addEventListener('click', () => adToggle.onCycle());
+      document.body.appendChild(adToggle);
+    }
+    adToggle.onCycle = onCycle;
+    adToggle.textContent = { off: 'Anuncios: no', tiernos: 'Anuncios: 🧸', picantes: 'Anuncios: 🌶️' }[s.ads];
+    adToggle.setAttribute('aria-label', 'Cambiar anuncios falsos');
+  }
+  if (adToggle) adToggle.hidden = !s;
+  if (level === adLevel) return;
+  adLevel = level;
+  clearInterval(adTimer);
+  adEl?.remove();
+  adEl = null;
+  if (!level) return;
+  // "picantes" mixes in the cute ones so it ranges from tierno to spicy.
+  const pool = level === 'picantes' ? [...ADS.tiernos, ...ADS.picantes] : ADS.tiernos;
+  adEl = document.createElement('aside');
+  adEl.className = 'fake-ad';
+  document.body.appendChild(adEl);
+  const paint = () => {
+    const [emoji, brand, copy] = pool[Math.floor(Math.random() * pool.length)];
+    adEl.innerHTML = `<span class="ad-tag">Anuncio</span><span class="ad-emoji">${emoji}</span><span><b>${esc(brand)}</b><br>${esc(copy)}</span><button class="ad-x" aria-label="Cerrar anuncio">×</button>`;
+    adEl.classList.remove('hide');
+  };
+  adEl.addEventListener('click', (e) => { if (e.target.closest('.ad-x')) adEl.classList.add('hide'); }); // comes back with the next ad
+  paint();
+  adTimer = setInterval(paint, 15_000);
 }

@@ -473,3 +473,15 @@ test('corpse: each writer sees only the previous line, stories rotate, votes pay
   room.advance();
   assert.strictEqual(room.phase, 'podium');
 });
+
+test('host skip ends the running timed phase', () => {
+  const room = new Room('1234', () => {});
+  room.join('Ana'); room.join('Beto');
+  room.start();
+  assert.equal(room.phase, 'question');
+  room.skip();
+  assert.equal(room.phase, 'results');
+  room.skip(); // untimed phase: no-op
+  assert.equal(room.phase, 'results');
+  room.close();
+});

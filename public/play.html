@@ -56,6 +56,7 @@
     });
 
     function showJoin(msg) {
+      showAds(null);
       session = null;
       localStorage.removeItem('player');
       stopTimer(); stopParty(); forceRerender();
@@ -80,6 +81,7 @@
         joinEl.classList.add('hidden');
         view.classList.remove('hidden');
         render(m.state);
+        showAds(m.state);
       }
     }
 
@@ -452,17 +454,17 @@
       } else if (s.phase === 'wheel') {
         const mine = s.wheel.victimId === me;
         const fresh = renderView(view, key, `${bar}
-          <h1 class="title" style="margin-bottom:20px">${mine ? `¡Te toca <span class="serif tint-pistachio">a ti!</span>` : `Ruleta <span class="serif tint-pistachio">de retos</span>`}</h1>
+          <h1 class="title" style="margin-bottom:20px"${mine ? ` data-reveal='¡Te toca <span class="serif tint-pistachio">a ti!</span>'` : ''}>Ruleta <span class="serif tint-pistachio">de retos</span></h1>
           ${wheelHTML(s)}
-          <div id="challenge" style="margin:24px 0 16px">${challengePending(s)}</div>
+          <div id="challenge" style="margin:24px 0 16px">${challengePending()}</div>
           <div data-part="next"></div>`, { next: next() });
         if (fresh) spinWheel(s, '#challenge');
       } else if (s.phase === 'spin') {
         const mine = s.victimId === me;
         const fresh = renderView(view, key, `${bar}
-          <h1 class="title" style="margin-bottom:20px">${mine ? `¡Te expusieron <span class="serif tint-lavender">a ti!</span>` : `Ruleta <span class="serif tint-lavender">de disculpas</span>`}</h1>
+          <h1 class="title" style="margin-bottom:20px"${mine ? ` data-reveal='¡Te expusieron <span class="serif tint-lavender">a ti!</span>'` : ''}>Ruleta <span class="serif tint-lavender">de disculpas</span></h1>
           ${wheelHTML(s)}
-          <div id="challenge" style="margin:24px 0 16px">${challengePending(s)}</div>`);
+          <div id="challenge" style="margin:24px 0 16px">${challengePending()}</div>`);
         if (fresh) spinWheel(s, '#challenge');
       } else if (s.phase === 'prep' || s.phase === 'live') {
         const mine = s.victimId === me, prep = s.phase === 'prep';

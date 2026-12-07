@@ -26,6 +26,7 @@ class BaseRoom {
     this.rounds = 5;
     this.intensity = 'medio';
     this.source = 'clasicas'; // or 'ia'
+    this.ads = 'off'; // fake ads: off | tiernos | picantes. Host can change it any time, even mid-round.
     this.error = null;
     this.reset();
   }
@@ -46,6 +47,15 @@ class BaseRoom {
     this.deadline = Date.now() + ms;
     clearTimeout(this.timer);
     this.timer = setTimeout(end, ms);
+    this.onTimeUp = end;
+    this.timedPhase = phase;
+  }
+
+  // Host ends the running timed phase now, exactly as if its clock ran out.
+  skip() {
+    if (!this.deadline || this.phase !== this.timedPhase) return; // stale clock from a phase that already ended
+    clearTimeout(this.timer);
+    this.onTimeUp();
   }
 
   connected() {
@@ -108,6 +118,12 @@ class BaseRoom {
   setSource(source) {
     if (this.phase === 'lobby' && ['clasicas', 'ia'].includes(source)) this.source = source;
     this.error = null;
+    this.changed();
+  }
+
+  cycleAds() {
+    const order = ['off', 'tiernos', 'picantes'];
+    this.ads = order[(order.indexOf(this.ads) + 1) % order.length];
     this.changed();
   }
 
@@ -193,6 +209,7 @@ class BaseRoom {
       intensities: INTENSITIES,
       roundOptions: ROUND_OPTIONS,
       source: this.source,
+      ads: this.ads,
       aiAvailable: Boolean(process.env.OPENAI_API_KEY),
       error: this.error,
       minPlayers: this.minPlayers,
@@ -250,9 +267,7 @@ class Room extends BaseRoom {
     this.question = this.deck[this.asked % this.deck.length];
     this.asked++;
     this.votes = new Map();
-    this.deadline = Date.now() + QUESTION_MS;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.endQuestion(), QUESTION_MS);
+    this.timed('question', QUESTION_MS, () => this.endQuestion());
     this.changed();
   }
 
