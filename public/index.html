@@ -21,6 +21,13 @@
         <span class="pill">Sala <span class="num" id="room-code"></span> abierta con tus jugadores</span>
         <button class="outline" data-act="close">Cerrar sala</button>
       </div>
+      <div class="track" role="group" aria-label="Filtrar juegos" id="mode-filter" style="margin-bottom:24px">
+        <button data-filter="all" class="on" aria-pressed="true">Todos</button>
+        <button data-filter="multi" aria-pressed="false">Multijugador</button>
+        <button data-filter="solo" aria-pressed="false">Un jugador</button>
+      </div>
+      <section data-mode="multi">
+      <h2 class="mode-title" style="font-size:1.25rem;font-weight:600;margin-bottom:16px">Multijugador <span class="muted" style="font-weight:400">· una pantalla, cada quien con su celular</span></h2>
       <div class="games">
         <article class="card game">
           <div class="art">
@@ -167,6 +174,11 @@
             <button class="primary" data-act="create" data-game="corpse">Crear sala <span data-icon="arrow"></span></button>
           </div>
         </article>
+      </div>
+      </section>
+      <section data-mode="solo" style="margin-top:40px">
+      <h2 class="mode-title" style="font-size:1.25rem;font-weight:600;margin-bottom:16px">Un jugador <span class="muted" style="font-weight:400">· sin sala</span></h2>
+      <div class="games">
         <article class="card game">
           <div class="art">
             <p class="serif">Toca, compra, automatiza.</p>
@@ -194,6 +206,7 @@
           </div>
         </article>
       </div>
+      </section>
       <p class="muted" style="margin-top:20px">Más juegos muy pronto.</p>
     </section>
     <section id="host" class="hidden" aria-live="polite"></section>
@@ -241,6 +254,14 @@
         render(m.state);
       }
     }
+
+    $('#mode-filter').addEventListener('click', (e) => {
+      const f = e.target.closest('[data-filter]')?.dataset.filter;
+      if (!f) return;
+      document.querySelectorAll('#mode-filter button').forEach((b) => { const on = b.dataset.filter === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('section[data-mode]').forEach((sec) => sec.classList.toggle('hidden', f !== 'all' && sec.dataset.mode !== f));
+      document.querySelectorAll('.mode-title').forEach((h) => h.classList.toggle('hidden', f !== 'all'));
+    });
 
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
