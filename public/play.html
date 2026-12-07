@@ -493,6 +493,43 @@
           <div class="stack reveal-in" style="gap:16px">${apologyResultHTML(s)}</div>
           <div data-part="next" style="margin-top:20px"></div>`, { next: next() });
         if (fresh && s.result.forgiven) { burst({ particleCount: 60, origin: { y: 0.3 } }); }
+      } else if (s.phase === 'chain') {
+        const fresh = renderView(view, key, `${bar}
+          ${s.previous
+            ? `<p class="muted">Lo último que pasó en tu historia:</p><div class="card pastel lavender" style="margin:8px 0 4px"><p class="duel-text">${esc(s.previous)}</p></div>`
+            : `<h1 class="q-title"><span class="serif">Empieza una historia</span></h1>`}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          ${s.myAnswer
+            ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Frase <span class="serif" style="display:inline">enviada</span></h2>
+                <p class="muted">“${esc(s.myAnswer)}”</p><p class="muted" data-part="count"></p></div>`
+            : `<form class="card join-card" autocomplete="off">
+                <label for="answer-text">${s.previous ? 'Continúa la historia' : 'Primera frase'}</label>
+                <input id="answer-text" maxlength="140" placeholder="${s.previous ? 'Y entonces…' : 'Había una vez…'}" required enterkeyhint="send">
+                <button class="big primary block">Enviar ${icon('arrow')}</button>
+              </form><p class="muted" style="margin-top:12px" data-part="count"></p>`}`,
+          { count: `${s.written.length} de ${s.writers} ya escribieron` });
+        if (fresh) { startTimer(s.remainingMs, s.durationMs); $('#answer-text')?.focus(); }
+      } else if (s.phase === 'story') {
+        renderView(view, key, `${bar}
+          <h1 class="q-title">Lean las historias <span class="serif">en voz alta</span></h1>
+          ${storiesHTML(s)}<div data-part="next"></div>`, { next: next() });
+      } else if (s.phase === 'rank') {
+        const fresh = renderView(view, key, `${bar}
+          <h1 class="q-title">¿Cuál fue <span class="serif">la más chistosa?</span></h1>
+          <div class="bar-track" style="margin-top:16px"><div class="bar-fill"></div></div>
+          <div data-part="vote"></div>`, {
+          vote: s.myVote !== null
+            ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2>
+                <p class="muted">${s.voted.length} de ${online} ya votaron</p></div>`
+            : storiesHTML(s, { pick: true })
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'scores') {
+        const fresh = renderView(view, key, `${bar}
+          <h1 class="q-title">Las historias, <span class="serif">reveladas</span></h1>
+          ${storiesHTML(s)}<div data-part="next"></div>`, { next: next() });
+        if (fresh && s.stories.some((st) => st.top)) setTimeout(() => $('.ballot') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
       } else if (s.phase === 'podium') {
         const place = s.podium.findIndex((p) => p.id === me);
         const fresh = renderView(view, key, `${bar}${podiumHTML(s)}

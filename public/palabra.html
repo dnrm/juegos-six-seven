@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>Palabra del día · juegos six seven</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .grid { display: grid; gap: 8px; margin: 20px auto; max-width: 340px; }
+    .row5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .tile5 { aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: var(--card); font-size: 1.8rem; font-weight: 700; text-transform: uppercase; color: var(--text); }
+    .tile5.g { background: var(--pistachio); color: var(--ink); }
+    .tile5.y { background: var(--butter); color: var(--ink); }
+    .tile5.x { background: var(--card-2); color: var(--muted); }
+  </style>
+</head>
+<body class="phone">
+  <main>
+    <div class="topbar"><span class="brandmark"><span data-icon="sparkle"></span> juegos six seven</span>
+      <button class="outline quit" onclick="location.href='/'"><span data-icon="home"></span> Inicio</button></div>
+    <h1 class="title">Palabra <span class="serif tint-lavender">del día</span></h1>
+    <p class="lede" style="margin:8px 0 0">Cinco letras, seis intentos, dos minutos y dos pistas.</p>
+    <div class="timer-row"><span class="timer num" id="timer">120</span><span class="muted">segundos</span></div>
+    <div class="grid" id="grid"></div>
+    <p class="muted center" id="msg" role="status" style="min-height:1.5em"></p>
+    <form id="form" class="stack" style="gap:10px" autocomplete="off">
+      <input id="guess" maxlength="5" placeholder="Escribe una palabra" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" style="text-align:center;text-transform:uppercase">
+      <button class="big primary block">Probar <span data-icon="arrow"></span></button>
+      <button type="button" class="outline block" id="hint"></button>
+    </form>
+  </main>
+  <script src="/common.js"></script>
+  <script>
+    // ponytail: any 5 letters count as a guess (no dictionary); add a valid-words list if people spam gibberish.
+    // ~70 words, so the daily word repeats every couple of months; add more to the list. The day's word is the same for everyone: days since epoch, local date.
+    const WORDS = `playa fiesta gatos perro cielo plato libro mundo noche tarde campo rueda silla mesa casa lluvia
+      sueño pecho nieve carta flor reloj tigre queso salsa pasta limon mango fresa melon uvas pan arroz leche
+      dulce amigo risas baile canto juego cerro monte rio lago mar arena roca selva nubes viento fuego tierra
+      aguas luces sombra verde negro rojo azul rosa gris dorado plata cobre acero vidrio papel tinta lapiz goma
+      mapa viaje tren avion barco coche moto bici calle plaza puente torre muro techo piso puerta llave reloj
+      tema idea sueno ritmo nota coro opera cine foto video radio senal cable pila motor rayo trueno brisa
+      ardilla zorro lobo oso mono cebra jirafa vaca toro cabra oveja pato ganso pollo pavo loro buho aguila`
+      .split(/\s+/).filter((w, i, a) => w.length === 5 && a.indexOf(w) === i);
+    const TRIES = 6, TIME_S = 120, HINTS = 2;
+    const day = new Date().toLocaleDateString('sv'); // yyyy-mm-dd, local
+    const answer = WORDS[Math.floor(new Date(day).getTime() / 864e5) % WORDS.length];
+    const KEY = 'palabra';
+    let st = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!st || st.day !== day) st = { day, guesses: [], hints: [], startedAt: 0, done: '' };
+    const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+
+    // Standard two-pass scoring: greens first, then yellows limited by the remaining letter counts.
+    function score(g) {
+      const res = Array(5).fill('x'), left = {};
+      for (let i = 0; i < 5; i++) g[i] === answer[i] ? (res[i] = 'g') : (left[answer[i]] = (left[answer[i]] || 0) + 1);
+      for (let i = 0; i < 5; i++) if (res[i] === 'x' && left[g[i]]) { res[i] = 'y'; left[g[i]]--; }
+      return res;
+    }
+
+    const left = () => Math.max(0, TIME_S - (Date.now() - st.startedAt) / 1000);
+    function draw() {
+      $('#grid').innerHTML = Array.from({ length: TRIES }, (_, r) => {
+        const g = st.guesses[r], sc = g && score(g);
+        return `<div class="row5">${[0, 1, 2, 3, 4].map((i) => `<div class="tile5 ${sc ? sc[i] : ''}">${g ? esc(g[i]) : ''}</div>`).join('')}</div>`;
+      }).join('');
+      const out = HINTS - st.hints.length;
+      $('#hint').textContent = `Pista (${out} ${out === 1 ? 'restante' : 'restantes'})`;
+      $('#hint').disabled = !out || !!st.done;
+      $('#guess').disabled = $('#form button').disabled = !!st.done;
+      $('#msg').innerHTML = (st.hints.map(([i, c]) => `Pista: la letra ${i + 1} es <strong>${c.toUpperCase()}</strong>`).join(' · ')) +
+        (st.done === 'win' ? '<br>¡Lo lograste! Vuelve mañana por otra palabra.' : st.done ? `<br>Se acabó. Era <strong>${answer.toUpperCase()}</strong>. Vuelve mañana.` : '');
+    }
+
+    function finish(result) {
+      st.done = result; save(); draw();
+      if (result === 'win') burst();
+    }
+
+    $('#form').onsubmit = (e) => {
+      e.preventDefault();
+      const g = $('#guess').value.trim().toLowerCase();
+      if (st.done || !/^[a-zñ]{5}$/.test(g)) return ($('#msg').textContent = 'Escribe una palabra de 5 letras.');
+      if (!st.startedAt) st.startedAt = Date.now();
+      st.guesses.push(g);
+      $('#guess').value = '';
+      if (g === answer) return finish('win');
+      if (st.guesses.length >= TRIES) return finish('lose');
+      save(); draw();
+    };
+
+    // A hint reveals the first letter you haven't already pinned down in green or hinted.
+    $('#hint').onclick = () => {
+      if (st.done || st.hints.length >= HINTS) return;
+      if (!st.startedAt) st.startedAt = Date.now();
+      const known = (i) => st.hints.some(([j]) => j === i) || st.guesses.some((g) => g[i] === answer[i]);
+      const i = [0, 1, 2, 3, 4].find((k) => !known(k));
+      if (i === undefined) return;
+      st.hints.push([i, answer[i]]);
+      save(); draw();
+    };
+
+    setInterval(() => {
+      if (!st.startedAt || st.done) return;
+      const t = left();
+      $('#timer').textContent = Math.ceil(t);
+      $('#timer').classList.toggle('low', t < 20);
+      if (!t) finish('lose');
+    }, 200);
+    if (st.startedAt && !st.done && !left()) finish('lose');
+    $('#timer').textContent = st.startedAt && !st.done ? Math.ceil(left()) : TIME_S;
+    draw();
+  </script>
+</body>
+</html>

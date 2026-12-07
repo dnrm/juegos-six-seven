@@ -13,9 +13,10 @@ const { ImpostorRoom } = require('./impostor');
 const { RedFlagRoom } = require('./redflag');
 const { SketchRoom } = require('./sketch');
 const { ApologyRoom } = require('./apology');
+const { CorpseRoom } = require('./corpse');
 const GAMES = {
   probable: Room, census: CensusRoom, duel: DuelRoom, excuse: ExcuseRoom, worst: WorstRoom,
-  impostor: ImpostorRoom, opinion: OpinionRoom, redflag: RedFlagRoom, sketch: SketchRoom, apology: ApologyRoom
+  impostor: ImpostorRoom, opinion: OpinionRoom, redflag: RedFlagRoom, sketch: SketchRoom, apology: ApologyRoom, corpse: CorpseRoom
 };
 
 const PORT = process.env.PORT || 3000;

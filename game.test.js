@@ -429,3 +429,33 @@ test('apology: wheel, phrases, judges vote on phones, tie cancels, victim scores
   room.advance();
   assert.strictEqual(room.phase, 'podium');
 });
+
+test('corpse: each writer sees only the previous line, stories rotate, votes pay every author', () => {
+  const { CorpseRoom } = require('./corpse');
+  const room = new CorpseRoom('9995');
+  room.rounds = 3;
+  const ids = ['Ana', 'Beto', 'Caro', 'Dani'].map((n) => room.join(n).player.id);
+  room.start();
+  assert.strictEqual(room.phase, 'chain');
+  assert.strictEqual(room.snapshot(ids[0]).previous, null);
+  ids.forEach((id, i) => room.answer(id, `uno${i}`));
+  room.answer(ids[0], 'otra'); // ignored: new step, but already counted below
+  assert.strictEqual(room.step, 1);
+  const prevs = ids.map((id) => room.snapshot(id).previous);
+  assert.deepStrictEqual([...prevs].sort(), ['uno0', 'uno1', 'uno2', 'uno3']); // everyone got someone else's line
+  assert.ok(prevs.every((p, i) => p !== `uno${i}`));
+  ids.forEach((id) => room.answer(id, 'dos'));
+  ids.forEach((id) => room.answer(id, 'tres'));
+  assert.strictEqual(room.phase, 'story');
+  assert.strictEqual(room.snapshot(ids[0]).stories.length, 4);
+  assert.strictEqual(room.snapshot(ids[0]).stories[0].names, undefined); // authors hidden
+  room.advance();
+  assert.strictEqual(room.phase, 'rank');
+  ids.forEach((id) => room.vote(id, 0));
+  assert.strictEqual(room.phase, 'scores');
+  const authors = room.stories[0].authors;
+  assert.strictEqual(authors.length, 3);
+  authors.forEach((id) => assert.strictEqual(room.totals.get(id), 400));
+  room.advance();
+  assert.strictEqual(room.phase, 'podium');
+});

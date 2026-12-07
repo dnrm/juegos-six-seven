@@ -154,6 +154,45 @@
             <button class="primary" data-act="create" data-game="apology">Crear sala <span data-icon="arrow"></span></button>
           </div>
         </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Había una vez un pato que… <span class="muted">(el resto, escondido)</span></p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Cadáver exquisito</h2>
+            <p class="muted">Cada quien escribe una frase de una historia viendo solo la anterior. Al final las leen en voz alta y votan la más chistosa.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">3+ jugadores</span><span class="pill">3, 5 o 10 frases</span></span>
+            <button class="primary" data-act="create" data-game="corpse">Crear sala <span data-icon="arrow"></span></button>
+          </div>
+        </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Toca, compra, automatiza.</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Fábrica ociosa</h2>
+            <p class="muted">Toca para fabricar piezas y gástalas en mejoras que las producen solas. Ideal para sesiones cortas. Un jugador, sin sala.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">1 jugador</span></span>
+            <button class="primary" onclick="location.href='/fabrica.html'">Jugar <span data-icon="arrow"></span></button>
+          </div>
+        </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">La palabra del día: cinco letras, seis intentos, dos minutos.</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Palabra del día</h2>
+            <p class="muted">Adivina la palabra diaria contra reloj y con solo dos pistas. Todos tienen la misma palabra hoy.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">1 jugador</span></span>
+            <button class="primary" onclick="location.href='/palabra.html'">Jugar <span data-icon="arrow"></span></button>
+          </div>
+        </article>
       </div>
       <p class="muted" style="margin-top:20px">Más juegos muy pronto.</p>
     </section>
@@ -222,7 +261,7 @@
     const ROUND_HINTS = {
       probable: 'rondas de 3 preguntas', census: 'rondas, una pregunta cada una', duel: 'rondas, dos frases por jugador',
       excuse: 'rondas, una situación cada una', worst: 'rondas, una situación cada una', impostor: 'rondas, una palabra secreta cada una',
-      opinion: 'rondas, una opinión por jugador', redflag: 'rondas, un perfil por jugador', sketch: 'rondas, un retrato por jugador', apology: 'rondas, un escándalo cada una'
+      opinion: 'rondas, una opinión por jugador', redflag: 'rondas, un perfil por jugador', sketch: 'rondas, un retrato por jugador', apology: 'rondas, un escándalo cada una', corpse: 'frases por historia (máximo uno por jugador)'
     };
 
     function render(s) {
@@ -578,6 +617,41 @@
           ${topbar(s, roomPill)}
           <div class="stack reveal-in" style="gap:20px;max-width:900px">${apologyResultHTML(s)}${next}</div>`, { nexts: nextsText(s) });
         if (fresh && s.result.forgiven) { burst(); sparkles(16); }
+      } else if (s.phase === 'chain') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Escriban <span class="serif">la siguiente frase</span></h1>
+          <p class="lede" style="margin-top:16px">Frase ${s.round} de ${s.totalQuestions}. Cada quien ve solo la frase anterior de una historia y la continúa. Las historias se leen al final.</p>
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="written"></span>
+          </div>`, {
+          players: playersHTML(s, s.written),
+          written: `<span class="num">${s.written.length}/${s.writers}</span> escribieron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'story') {
+        renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Lean las historias <span class="serif">en voz alta</span></h1>
+          ${storiesHTML(s)}${next}`, { nexts: nextsText(s) });
+      } else if (s.phase === 'rank') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">¿Cuál fue <span class="serif">la más chistosa?</span></h1>
+          ${storiesHTML(s)}
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <p class="muted center" style="margin-top:16px" data-part="voted"></p>`,
+          { voted: `<span class="num">${s.voted.length}</span> de <span class="num">${online}</span> votaron` });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'scores') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          <h1 class="q-title">Las historias, <span class="serif">reveladas</span></h1>
+          ${storiesHTML(s)}${next}`, { nexts: nextsText(s) });
+        if (fresh && s.stories.some((st) => st.top)) setTimeout(() => $('.ballot') && burst({ particleCount: 80, origin: { y: 0.4 } }), 500);
       } else if (s.phase === 'podium') {
         const fresh = renderView(view, key, `
           ${topbar(s, roomPill)}

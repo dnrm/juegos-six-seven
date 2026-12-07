@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>Fábrica ociosa · juegos six seven</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="phone">
+  <main>
+    <div class="topbar"><span class="brandmark"><span data-icon="sparkle"></span> juegos six seven</span>
+      <button class="outline quit" onclick="location.href='/'"><span data-icon="home"></span> Inicio</button></div>
+    <h1 class="title">Fábrica <span class="serif tint-lavender">ociosa</span></h1>
+    <p class="lede" style="margin:8px 0 20px"><span class="num" id="parts" style="font-size:2.4rem;color:var(--text)">0</span> piezas
+      <span class="muted">· <span id="pps">0</span>/s</span></p>
+    <button class="big primary block" id="tap" style="min-height:96px;font-size:1.4rem"></button>
+    <div class="stack" id="shop" style="gap:10px;margin-top:20px"></div>
+    <p class="muted" style="margin-top:20px"><button class="outline" id="reset">Reiniciar</button> Se guarda solo. Produce hasta 1 hora mientras no estás.</p>
+  </main>
+  <script src="/common.js"></script>
+  <script>
+    // Each upgrade: base cost, parts/s each (tap power adds per tap instead). Cost grows 15% per unit owned.
+    const UPGRADES = [
+      { id: 'hands', name: 'Guantes de trabajo', desc: '+1 pieza por toque', cost: 15, tap: 1 },
+      { id: 'belt', name: 'Cinta transportadora', desc: '+1/s', cost: 25, pps: 1 },
+      { id: 'arm', name: 'Brazo robótico', desc: '+6/s', cost: 150, pps: 6 },
+      { id: 'line', name: 'Línea de ensamblaje', desc: '+35/s', cost: 900, pps: 35 },
+      { id: 'plant', name: 'Planta automática', desc: '+200/s', cost: 6000, pps: 200 },
+      { id: 'ai', name: 'Fábrica con IA', desc: '+1,500/s', cost: 45000, pps: 1500 }
+    ];
+    const OFFLINE_MAX_S = 3600;
+    const fmt = (n) => Intl.NumberFormat('es', { notation: n >= 1e4 ? 'compact' : 'standard', maximumFractionDigits: n >= 1e4 ? 2 : 0 }).format(Math.floor(n));
+    const costOf = (u) => Math.ceil(u.cost * 1.15 ** (st.owned[u.id] || 0));
+    const perTap = () => 1 + (st.owned.hands || 0);
+    const pps = () => UPGRADES.reduce((a, u) => a + (u.pps || 0) * (st.owned[u.id] || 0), 0);
+
+    const saved = JSON.parse(localStorage.getItem('fabrica') || 'null');
+    const st = saved || { parts: 0, owned: {}, at: Date.now() };
+    st.parts += pps() * Math.min(OFFLINE_MAX_S, (Date.now() - st.at) / 1000);
+
+    $('#shop').innerHTML = UPGRADES.map((u) => `<button class="option" data-id="${u.id}"><span class="grow" style="text-align:left">
+      <strong></strong><br><span class="muted">${u.desc}</span></span><span class="num cost"></span></button>`).join('');
+
+    function draw() {
+      $('#parts').textContent = fmt(st.parts);
+      $('#pps').textContent = fmt(pps());
+      $('#tap').textContent = `Fabricar +${fmt(perTap())}`;
+      UPGRADES.forEach((u) => {
+        const b = $(`[data-id="${u.id}"]`);
+        b.querySelector('strong').textContent = `${u.name}${st.owned[u.id] ? ` ×${st.owned[u.id]}` : ''}`;
+        b.querySelector('.cost').textContent = fmt(costOf(u));
+        b.disabled = st.parts < costOf(u);
+      });
+    }
+    const save = () => { st.at = Date.now(); localStorage.setItem('fabrica', JSON.stringify(st)); };
+
+    $('#tap').onclick = () => { st.parts += perTap(); draw(); };
+    $('#shop').onclick = (e) => {
+      const u = UPGRADES.find((x) => x.id === e.target.closest('[data-id]')?.dataset.id);
+      if (!u || st.parts < costOf(u)) return;
+      st.parts -= costOf(u);
+      st.owned[u.id] = (st.owned[u.id] || 0) + 1;
+      draw(); save();
+    };
+    $('#reset').onclick = () => { if (confirm('¿Borrar tu fábrica?')) { localStorage.removeItem('fabrica'); location.reload(); } };
+
+    let last = Date.now();
+    setInterval(() => { const now = Date.now(); st.parts += pps() * (now - last) / 1000; last = now; draw(); }, 100);
+    setInterval(save, 5000);
+    addEventListener('pagehide', save);
+    draw();
+  </script>
+</body>
+</html>

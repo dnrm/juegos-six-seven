@@ -92,7 +92,7 @@ const topbar = (s, extra = '') => `<div class="topbar">
         ? (s.answer ? `<span class="pill">${s.game === 'opinion' ? 'Opinión' : 'Respuesta'} <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
         : s.game === 'redflag' ? (s.date ? `<span class="pill">Cita <span class="num">${s.date.index}/${s.date.total}</span></span>` : '')
         : s.game === 'sketch' ? (s.sketch ? `<span class="pill">Retrato <span class="num">${s.sketch.index}/${s.sketch.total}</span></span>` : '')
-        : ['excuse', 'worst', 'impostor', 'apology'].includes(s.game) ? ''
+        : ['excuse', 'worst', 'impostor', 'apology', 'corpse'].includes(s.game) ? ''
         : s.game === 'duel'
         ? (s.matchup ? `<span class="pill">Duelo <span class="num">${s.matchup.index}/${s.matchup.total}</span></span>` : '')
         : `<span class="pill">Pregunta <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>`}` : ''}</span>
@@ -196,7 +196,7 @@ const apologyResultHTML = (s) => {
 function podiumHTML(s) {
   const [a, b, c, ...rest] = s.podium;
   const plural = (n) => `${s.game === 'probable' ? 'voto' : 'punto'}${n === 1 ? '' : 's'}`;
-  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>', impostor: 'tiene <span class="serif tint-lavender">el mejor olfato!</span>', opinion: 'tiene <span class="serif tint-lavender">las opiniones más polémicas!</span>', redflag: 'es <span class="serif tint-lavender">el mejor partido!</span>', sketch: 'es <span class="serif tint-lavender">el mejor retratista!</span>', apology: 'es <span class="serif tint-lavender">el rey de las disculpas!</span>' };
+  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>', impostor: 'tiene <span class="serif tint-lavender">el mejor olfato!</span>', opinion: 'tiene <span class="serif tint-lavender">las opiniones más polémicas!</span>', redflag: 'es <span class="serif tint-lavender">el mejor partido!</span>', sketch: 'es <span class="serif tint-lavender">el mejor retratista!</span>', apology: 'es <span class="serif tint-lavender">el rey de las disculpas!</span>', corpse: 'es <span class="serif tint-lavender">el mejor narrador!</span>' };
   const step = (p, cls, place) => p ? `<div class="step ${cls}">
       ${medal(place)}
       <div><div class="pname">${esc(p.name)}</div></div>
@@ -397,3 +397,19 @@ function matchHTML(s) {
 
 // ---------- Retrato hablado ----------
 const sketchImgHTML = (s) => `<img class="sketch-img" src="${esc(s.sketch.image)}" alt="Retrato anónimo ${s.sketch.index} de ${s.sketch.total}">`;
+
+// ---------- Cadáver exquisito ----------
+// Finished stories. pick: phone buttons to vote; after the tally, authors, votes and points per author.
+function storiesHTML(s, { pick = false } = {}) {
+  return `<div class="ballot">${s.stories.map((st, i) => {
+    const meta = st.names ? `<div class="duel-meta">
+        <span class="duel-author">${st.names.map(esc).join(' → ')}</span>
+        <span class="muted"><span class="num">${st.votes}</span> voto${st.votes === 1 ? '' : 's'} · <span class="num">+${st.points}</span> a cada autor</span>
+        ${st.top ? `<span class="pill gain">${icon('crown')} La más chistosa</span>` : ''}
+      </div>` : '';
+    const tag = pick ? 'button' : 'div';
+    const cls = st.names ? (st.top ? 'won' : 'lost') : '';
+    return `<${tag} class="card pastel ballot-card ${cls}" style="--c:${PASTELS[i % PASTELS.length]};animation-delay:${i * 0.06}s" ${pick ? `data-act="pick" data-side="${i}"` : ''}>
+      <p class="duel-text">${st.lines.map(esc).join(' ')}</p>${meta}</${tag}>`;
+  }).join('')}</div>`;
+}
