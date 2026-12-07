@@ -394,3 +394,6 @@ button.ballot-card:disabled { opacity: 0.45; cursor: default; }
 .phrase[aria-pressed="true"] .box .icon { display: block; }
 .controversy { font-family: var(--serif); font-weight: 300; font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--peach); text-wrap: balance; }
 .verdict-word { font-size: clamp(4rem, 12vw, 9rem); line-height: 0.95; letter-spacing: -0.04em; font-weight: 600; }
+
+.site-footer { max-width: 1120px; margin: 0 auto; padding: 24px 20px 40px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--card-2); }
+.site-footer a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
