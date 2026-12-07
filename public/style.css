@@ -134,6 +134,8 @@ label { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
   animation: enter 0.5s var(--ease);
 }
 .player.off { opacity: 0.4; }
+.player.kickable { cursor: pointer; }
+.player.kickable:hover { background: color-mix(in srgb, var(--card-2), red 25%); text-decoration: line-through; }
 .avatar {
   width: 30px; height: 30px; border-radius: 50%; flex: none;
   display: grid; place-items: center;

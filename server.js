@@ -140,6 +140,19 @@ const handlers = {
   start(ws) { if (ws.isHost) ws.entry?.room.start(); },
   again(ws) { if (ws.isHost) ws.entry?.room.playAgain(); },
   lobby(ws) { if (ws.isHost) ws.entry?.room.toLobby(); },
+  // Host removes a player from the lobby (lobby only: mid-game scores reference players).
+  kick(ws, { id }) {
+    const entry = ws.entry;
+    if (!ws.isHost || !entry || entry.room.phase !== 'lobby') return;
+    for (const s of entry.sockets) {
+      if (s.playerId !== id) continue;
+      send(s, { t: 'kicked' });
+      entry.sockets.delete(s);
+      s.entry = null;
+      s.playerId = null;
+    }
+    entry.room.leave(id);
+  },
   leave(ws) {
     const { entry, playerId } = ws;
     if (ws.isHost || !entry || !playerId) return;

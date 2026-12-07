@@ -276,6 +276,7 @@
       if (act === 'create' && session) { inHub = false; roomBar.classList.add('hidden'); api.send({ t: 'switch', game: b.dataset.game }); }
       else if (act === 'create') api.send({ t: 'host', game: b.dataset.game });
       else if (act === 'hub') { if (view.querySelector('.quit[data-act="lobby"]')) api.send({ t: 'lobby' }); peekHub(); } // stop the game, keep everyone in the room
+      else if (act === 'kick') { if (confirm(`¿Expulsar a ${b.textContent.trim()}?`)) api.send({ t: 'kick', id: b.dataset.id }); }
       else if (act === 'source') api.send({ t: 'source', source: b.dataset.id });
       else if (act === 'intensity') api.send({ t: 'intensity', intensity: b.dataset.id });
       else if (act === 'rounds') api.send({ t: 'rounds', rounds: Number(b.dataset.n) });
@@ -327,7 +328,7 @@
               <div data-part="start"></div>
             </div>
           </div>`, {
-          players: s.players.length ? playersHTML(s) : `<span class="waiting">${icon('users')} Esperando jugadores<span class="dots"></span></span>`,
+          players: s.players.length ? playersHTML(s, [], [], true) : `<span class="waiting">${icon('users')} Esperando jugadores<span class="dots"></span></span>`,
           intensity: s.intensities.map((l) => `<button data-act="intensity" data-id="${l.id}" class="${l.id === s.intensity ? 'on' : ''} lvl-${l.id}" aria-pressed="${l.id === s.intensity}">${l.label}</button>`).join(''),
           intensityHint: esc(levelOf(s).hint),
           source: sourceHTML(s),

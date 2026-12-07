@@ -108,8 +108,8 @@ const sourceHint = (s) => !s.aiAvailable ? 'Agrega OPENAI_API_KEY en .env para u
 const generatingHTML = () => `<h1 class="title" style="margin-top:6vh">Generando <span class="serif tint-lavender">preguntas con IA</span></h1>
   <p class="waiting" style="margin-top:20px">${icon('sparkle')} <span class="phrase"></span><span class="dots"></span></p>`;
 
-const playersHTML = (s, done = [], out = []) => s.players.map((p) =>
-  `<span class="player ${p.connected ? '' : 'off'} ${done.includes(p.id) ? 'done' : ''} ${out.includes(p.id) ? 'out' : ''}">
+const playersHTML = (s, done = [], out = [], kick = false) => s.players.map((p) =>
+  `<span ${kick ? `data-act="kick" data-id="${p.id}" title="Expulsar a ${esc(p.name)}"` : ''} class="${kick ? 'kickable ' : ''}player ${p.connected ? '' : 'off'} ${done.includes(p.id) ? 'done' : ''} ${out.includes(p.id) ? 'out' : ''}">
     <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>${esc(p.name)}<span class="check">${icon('check')}</span>
   </span>`).join('');
 
