@@ -219,6 +219,7 @@
 
   <script src="/vendor/confetti.js"></script>
   <script src="/common.js"></script>
+  <script>muteButton();</script>
   <script>
 
     const hub = $('#hub'), view = $('#host');
@@ -294,7 +295,7 @@
     function render(s) {
       if (s.phase !== 'podium') stopParty();
       if (!s.remainingMs) stopTimer(); // timed phases keep their countdown across partial updates
-      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.matchup?.index || '') + (s.date?.index || '') + (s.sketch?.index || '');
+      const key = s.phase + s.questionNumber + (s.answer?.index || '') + (s.matchup?.index || '') + (s.date?.index || '') + (s.sketch?.index || '') + (s.rerolls || '');
       const online = s.players.filter((p) => p.connected).length;
       const roomPill = `<span class="pill">Sala <span class="num">${s.code}</span></span>`;
       const next = advanceHTML(s, `<button class="big primary" data-act="next">Siguiente ${icon('arrow')}</button>`);
@@ -620,9 +621,9 @@
             </div>
             ${prep ? `<div><div class="timer-row"><span class="timer num"></span><span class="muted">segundos para preparar la disculpa</span></div>
               <div class="bar-track"><div class="bar-fill"></div></div></div>
-              <div><button class="big primary" data-act="next">¡Grabando! ${icon('arrow')}</button></div>`
+              <div class="row" style="gap:12px;flex-wrap:wrap"><button class="big primary" data-act="next">¡Grabando! ${icon('arrow')}</button><span data-part="reroll"></span></div>`
             : `<div><button class="big primary" data-act="next">El internet decide ${icon('arrow')}</button></div>`}
-          </div>`, { phrases: phrasesHTML(s, !prep) });
+          </div>`, { phrases: phrasesHTML(s, !prep), ...(prep && { reroll: `<button class="big outline" data-act="reroll" ${s.canReroll ? '' : 'disabled'}>${s.rerolling ? 'Buscando otro…' : 'Otro escándalo'}</button>` }) });
         if (fresh && prep) startTimer(s.remainingMs, s.durationMs);
       } else if (s.phase === 'judge') {
         const fresh = renderView(view, key, `

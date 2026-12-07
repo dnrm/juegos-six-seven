@@ -16,7 +16,9 @@ const ICONS = {
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.8 3 2.5 3.5 5.2"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
-  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'
+  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+  sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  muted: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>'
 };
 const icon = (name) => {
   const svg = ICONS[name];
@@ -57,6 +59,72 @@ function renderView(view, key, full, parts = {}) {
 }
 const forceRerender = () => { lastKey = null; };
 
+// Sound effects, synthesized with Web Audio (no files). Browsers unlock audio on the first tap.
+let audioCtx, muted = localStorage.getItem('muted') === '1';
+// Host screen only (players use their phone's volume): a corner button outside the re-rendered view.
+function muteButton() {
+  const b = document.createElement('button');
+  b.className = 'outline mute';
+  const paint = () => {
+    b.innerHTML = icon(muted ? 'muted' : 'sound');
+    b.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
+    b.setAttribute('aria-pressed', muted);
+  };
+  b.addEventListener('click', () => { muted = !muted; localStorage.setItem('muted', muted ? '1' : '0'); paint(); });
+  paint();
+  document.body.appendChild(b);
+  clubButton();
+}
+
+// Celebration mode (host screen): the podium party dims the room and adds nightclub lights.
+function clubButton() {
+  const root = document.documentElement, b = document.createElement('button');
+  b.className = 'outline mute club-toggle';
+  b.innerHTML = icon('sparkle');
+  b.setAttribute('aria-label', 'Modo celebración');
+  const paint = () => {
+    const on = localStorage.getItem('club') === '1';
+    root.classList.toggle('club', on);
+    b.setAttribute('aria-pressed', on);
+    b.title = on ? 'Modo celebración: activado' : 'Modo celebración: apagado';
+  };
+  b.addEventListener('click', () => { localStorage.setItem('club', root.classList.contains('club') ? '0' : '1'); paint(); });
+  paint();
+  const lights = document.createElement('div');
+  lights.className = 'club-lights';
+  lights.setAttribute('aria-hidden', 'true');
+  lights.innerHTML = '<i></i><i></i><i></i><b></b>';
+  document.body.append(b, lights);
+}
+function tone(freq, { at = 0, dur = 0.08, type = 'sine', vol = 0.15, to } = {}) {
+  if (muted || !audioCtx || audioCtx.state !== 'running') return;
+  const t = audioCtx.currentTime + at, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t);
+  o.stop(t + dur);
+}
+const sfx = {
+  click: () => tone(520, { dur: 0.05, type: 'triangle', vol: 0.12, to: 380 }),
+  countdown: () => tone(880, { dur: 0.09, type: 'triangle', vol: 0.12 }),
+  // Wheel: one tick per slice passed, following the CSS ease-out (≈cubic) over `ms`.
+  spin(ms, ticks) {
+    for (let k = 1; k <= ticks; k++) tone(1200, { at: (1 - Math.cbrt(1 - k / ticks)) * ms / 1000, dur: 0.025, type: 'square', vol: 0.06 });
+  },
+  reveal: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.07, dur: 0.25, type: 'triangle', vol: 0.12 })),
+  fanfare: () => [[523, 0], [523, 0.15], [523, 0.3], [698, 0.45], [880, 0.75], [1047, 1.0]]
+    .forEach(([f, at]) => tone(f, { at, dur: at >= 1 ? 0.8 : 0.18, type: 'sawtooth', vol: 0.07 }))
+};
+addEventListener('pointerdown', (e) => {
+  audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume().then(() => e.target.closest?.('button') && sfx.click());
+  else if (e.target.closest?.('button')) sfx.click();
+}, true);
+
 // Countdown, driven by the server's remainingMs (avoids clock skew between devices).
 let timerInt;
 function startTimer(remainingMs, total = 30000) {
@@ -66,7 +134,9 @@ function startTimer(remainingMs, total = 30000) {
     const left = Math.max(0, end - Date.now());
     const t = $('.timer'), f = $('.bar-fill');
     if (t) {
-      t.textContent = Math.ceil(left / 1000);
+      const sec = Math.ceil(left / 1000);
+      if (left && left < 6000 && t.textContent !== String(sec)) sfx.countdown();
+      t.textContent = sec;
       t.classList.toggle('low', left < 6000);
       f?.parentElement.classList.toggle('low-bar', left < 6000);
     }
@@ -161,11 +231,13 @@ function spinWheel(s, slot) {
   const wheel = $('.wheel');
   const target = 360 * 6 + (360 - (i * slice + slice / 2));
   requestAnimationFrame(() => requestAnimationFrame(() => { wheel.style.transform = `rotate(${target}deg)`; }));
+  sfx.spin(5000, Math.round(target / slice));
   setTimeout(() => {
     const el = $(slot);
     if (!el) return;
     el.innerHTML = challengeCard(s);
     burst();
+    sfx.reveal();
     sparkles(16);
   }, 5200);
 }
@@ -184,7 +256,8 @@ const medal = (place) => {
 
 // Video de disculpa: mandatory phrases (tick = said out loud) and the judges' ballot.
 const phrasesHTML = (s, tick) => `<div class="stack" style="gap:10px">${s.phrases.map((p, i) =>
-  `<button class="phrase" ${tick ? `data-act="tick" data-i="${i}"` : 'disabled style="opacity:1"'} aria-pressed="${s.ticked.includes(i)}"><span class="box">${icon('check')}</span>${esc(p)}</button>`).join('')}</div>`;
+  `<button class="phrase" ${tick ? `data-act="tick" data-i="${i}"` : 'disabled style="opacity:1"'} aria-pressed="${s.ticked.includes(i)}"><span class="box">${icon('check')}</span>${esc(p)}</button>`).join('')}${
+  s.phrases.length < s.phrasesNeeded ? `<p class="phrase muted" style="opacity:0.7">${esc(s.suggesterName)} está escribiendo una frase<span class="dots"></span></p>` : ''}</div>`;
 const apologyResultHTML = (s) => {
   const r = s.result;
   return `<p class="who" style="font-size:clamp(1.6rem,3vw,2.4rem);font-weight:600">${esc(s.victimName)} fue…</p>
@@ -238,6 +311,7 @@ let partyInt;
 // 8s barrage, then an ambient loop for as long as the podium stays up.
 function celebrate() {
   document.body.classList.add('party');
+  sfx.fanfare();
   const end = Date.now() + 8000;
   let lastAmbient = 0;
   clearInterval(partyInt);

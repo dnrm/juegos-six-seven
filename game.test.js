@@ -399,7 +399,7 @@ test('sketch: draw an assigned friend, guess the subject, artist scores per corr
 
 const { ApologyRoom } = require('./apology');
 
-test('apology: wheel, phrases, judges vote on phones, tie cancels, victim scores', () => {
+test('apology: wheel, phrases, judges vote on phones, tie cancels, victim scores', async () => {
   const room = new ApologyRoom('9996');
   room.rounds = 2;
   const ids = ['Ana', 'Beto', 'Caro', 'Dani'].map((n) => room.join(n).player.id);
@@ -408,7 +408,19 @@ test('apology: wheel, phrases, judges vote on phones, tie cancels, victim scores
   assert.strictEqual(room.snapshot(ids[0]).question, null); // scandal hidden until the wheel stops
   const v = room.victimId, judges = ids.filter((id) => id !== v);
   room.startPrep();
-  assert.strictEqual(room.snapshot(v).phrases.length, 3);
+  assert.strictEqual(room.snapshot(v).phrases.length, 2); // third one comes from a judge
+  const s0 = room.suggesterId;
+  assert.ok(judges.includes(s0));
+  room.answer(v, 'no soy yo'); // only the suggester writes
+  room.answer(s0, '  Mi abuelita no me educó así  ');
+  room.answer(s0, 'otra'); // only once
+  assert.deepStrictEqual(room.phrases.slice(2), ['Mi abuelita no me educó así']);
+  const q0 = room.question;
+  await room.reroll(judges.find((id) => id !== s0), false); // judges can't reroll
+  assert.strictEqual(room.question, q0);
+  await room.reroll(v, false);
+  assert.notStrictEqual(room.question, q0);
+  assert.strictEqual(room.phase, 'prep');
   room.advance(); // host: recording
   room.tick(0); room.tick(1);
   room.advance(); // host: internet decides
@@ -423,7 +435,9 @@ test('apology: wheel, phrases, judges vote on phones, tie cancels, victim scores
   assert.strictEqual(room.totals.get(v), 2 * 100 + 2 * 50);
   room.advance();
   assert.notStrictEqual(room.victimId, v); // nobody twice in a row
-  room.startPrep(); room.advance(); room.advance();
+  room.startPrep(); room.advance(); // nobody suggested: backup phrase fills in
+  assert.strictEqual(room.phrases.length, 3);
+  room.advance();
   room.endJudge(); // nobody voted: tie cancels
   assert.strictEqual(room.result.forgiven, false);
   room.advance();

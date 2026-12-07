@@ -1,5 +1,5 @@
 // AI question mode: asks OpenAI for a fresh deck. Needs OPENAI_API_KEY (OPENAI_MODEL optional).
-const { INTENSITIES } = require('./content');
+const { INTENSITIES, CHALLENGES } = require('./content');
 
 const MODEL = process.env.OPENAI_MODEL || 'gpt-5-mini';
 
@@ -12,6 +12,7 @@ const PROMPTS = {
   opinion: (n) => `Escribe ${n} temas para el juego de fiesta "Opinión impopular": cada jugador escribe en secreto una opinión impopular sobre el tema. Completa "Una opinión impopular sobre ___": en minúscula, con artículo, máximo 6 palabras. Ejemplos: "la comida", "los audios de WhatsApp".`,
   redflag: (n) => `Escribe ${n} personajes para el juego de fiesta "Red Flag": cada jugador inventa un perfil de citas para el personaje y otro le agrega una red flag. Completa "Crea el perfil de citas de ___": en minúscula, con artículo, máximo 8 palabras. Ejemplos: "un vampiro de 600 años", "un coach de vida".`
   ,apology: (n) => `Escribe ${n} escándalos absurdos y cotidianos para el juego de fiesta "Video de disculpa": un influencer fue expuesto y debe grabar un video de disculpa. Una oración en segunda persona y pasado ("Te expusieron por…", "Se filtró que…", "Te cacharon…"), cómica y nada grave, máximo 18 palabras. Ejemplos: "Te expusieron por calentar café de especialidad en el microondas", "Se supo que dejas en visto a tu mamá pero le contestas a la pizzería".`
+  ,challenges: () => `Escribe ${CHALLENGES.length} castigos para la ruleta del juego de fiesta "¿Quién es más probable?": el jugador más votado de la ronda debe cumplirlo ahí mismo. Uno por categoría, exactamente en este orden: ${CHALLENGES.map((c) => `"${c.label}"`).join(', ')}. En imperativo, segunda persona, sin signos de interrogación, máximo 14 palabras, que se pueda hacer en la sala sin material. Ejemplos: ${CHALLENGES.slice(0, 3).map((c) => `${c.label}: "${c.text}"`).join(', ')}.`
 };
 
 // Model output is untrusted: keep non-empty, unique, short strings in the shape each game expects.
@@ -26,6 +27,13 @@ function clean(game, list) {
       : q)
     .filter((q) => game !== 'worst' || /^[^:]{1,40}:\s*\S/.test(q)) // needs "Who: message"
     .filter((q) => q && !seen.has(q.toLowerCase()) && seen.add(q.toLowerCase()));
+}
+
+// One AI text per fixed wheel category; any missing slot keeps the classic text.
+// ponytail: maps by index, so a dropped duplicate could shift texts onto the wrong label; rare enough.
+async function generateChallenges(intensity) {
+  const texts = await generateQuestions('challenges', intensity, CHALLENGES.length);
+  return CHALLENGES.map((c, i) => ({ label: c.label, text: texts[i] || c.text }));
 }
 
 async function generateQuestions(game, intensity, count) {
@@ -64,4 +72,4 @@ async function generateQuestions(game, intensity, count) {
   return questions.slice(0, count); // fewer than asked is fine: decks cycle
 }
 
-module.exports = { generateQuestions, clean };
+module.exports = { generateQuestions, generateChallenges, clean };

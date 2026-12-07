@@ -129,6 +129,7 @@ const handlers = {
   guess(ws, { target }) { ws.entry?.room.guess?.(ws.playerId, target); },
   agree(ws, { value }) { ws.entry?.room.agree?.(ws.playerId, value); },
   tick(ws, { i }) { ws.entry?.room.tick?.(i); },
+  reroll(ws) { ws.entry?.room.reroll?.(ws.playerId, ws.isHost); },
   pass(ws) { ws.entry?.room.pass?.(ws.playerId); },
   next(ws) {
     if (ws.isHost) ws.entry?.room.advance();

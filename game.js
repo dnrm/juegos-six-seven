@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { QUESTIONS, CENSUS_QUESTIONS, INTENSITIES, CHALLENGES } = require('./content');
-const { generateQuestions } = require('./ai');
+const { generateQuestions, generateChallenges } = require('./ai');
 
 const QUESTION_MS = 30_000;
 const PER_ROUND = 3;
@@ -230,6 +230,17 @@ class Room extends BaseRoom {
     return this.rounds * PER_ROUND;
   }
 
+  start() {
+    this.challenges = CHALLENGES;
+    // The first wheel is a full round away, so this runs alongside the questions; classics if it fails.
+    if (this.phase === 'lobby' && this.source === 'ia' && this.settings.includes('source')) {
+      generateChallenges(this.intensity)
+        .then((c) => { this.challenges = c; })
+        .catch((err) => console.error('AI challenges failed:', err.message));
+    }
+    return super.start();
+  }
+
   begin() {
     this.nextQuestion();
   }
@@ -302,7 +313,7 @@ class Room extends BaseRoom {
       id: crypto.randomUUID(),
       victimId,
       victimName: this.players.get(victimId).name,
-      challengeIndex: Math.floor(Math.random() * CHALLENGES.length)
+      challengeIndex: Math.floor(Math.random() * this.challenges.length)
     };
     this.roundVotes = new Map();
     this.phase = 'wheel';
@@ -318,7 +329,7 @@ class Room extends BaseRoom {
       voted: [...this.votes.keys()],
       tally: this.tally,
       wheel: this.wheel,
-      challenges: CHALLENGES
+      challenges: this.challenges || CHALLENGES
     };
   }
 }

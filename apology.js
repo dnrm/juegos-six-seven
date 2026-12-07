@@ -1,13 +1,15 @@
 // Video de disculpa: a wheel picks who was exposed, they apologize with mandatory phrases, everyone else votes forgive/cancel.
 const { BaseRoom, shuffle } = require('./game');
 const { CONTROVERSIES, APOLOGY_PHRASES } = require('./content');
+const { generateQuestions } = require('./ai');
 
 const SPIN_MS = 7_000; // wheel animation (5.2s) plus a beat
 const PREP_MS = 45_000;
 const VOTE_MS = 30_000;
 const FORGIVE_POINTS = 100; // per forgive vote
 const PHRASE_POINTS = 50; // per mandatory phrase said
-const PHRASES = 3;
+const PHRASES = 3; // the last one is written by a random judge
+const MAX_REROLLS = 3; // per round
 
 class ApologyRoom extends BaseRoom {
   kind = 'apology';
@@ -21,6 +23,9 @@ class ApologyRoom extends BaseRoom {
     this.victimId = null;
     this.lastVictimId = null;
     this.phrases = [];
+    this.backupPhrase = '';
+    this.suggesterId = null;
+    this.rerolls = 0;
     this.ticked = new Set(); // phrase indexes said out loud
     this.votes = new Map(); // judgeId -> 'f' | 'c'
     this.result = null;
@@ -45,7 +50,12 @@ class ApologyRoom extends BaseRoom {
     const pool = online.filter((id) => id !== this.lastVictimId);
     const ids = pool.length ? pool : online; // nobody apologizes twice in a row
     this.victimId = this.lastVictimId = ids[Math.floor(Math.random() * ids.length)];
-    this.phrases = shuffle(APOLOGY_PHRASES).slice(0, PHRASES);
+    const phrases = shuffle(APOLOGY_PHRASES);
+    this.phrases = phrases.slice(0, PHRASES - 1);
+    this.backupPhrase = phrases[PHRASES - 1]; // used if the suggester doesn't write in time
+    const judges = online.filter((id) => id !== this.victimId);
+    this.suggesterId = judges[Math.floor(Math.random() * judges.length)] ?? null;
+    this.rerolls = 0;
     this.ticked = new Set();
     this.votes = new Map();
     this.result = null;
@@ -61,6 +71,7 @@ class ApologyRoom extends BaseRoom {
 
   startLive() {
     if (this.phase !== 'prep') return;
+    if (this.phrases.length < PHRASES) this.phrases.push(this.backupPhrase);
     clearTimeout(this.timer);
     this.deadline = 0;
     this.phase = 'live';
@@ -71,6 +82,40 @@ class ApologyRoom extends BaseRoom {
     if (this.phase !== 'live') return;
     this.timed('judge', VOTE_MS, () => this.endJudge());
     if (!this.maybeEndJudge()) this.changed();
+  }
+
+  // The chosen judge writes the last mandatory phrase during prep.
+  answer(playerId, text) {
+    if (this.phase !== 'prep' || playerId !== this.suggesterId || this.phrases.length >= PHRASES) return;
+    const phrase = typeof text === 'string' ? text.trim().slice(0, 80) : '';
+    if (!phrase) return;
+    this.phrases.push(phrase);
+    this.changed();
+  }
+
+  // Victim or host swaps a scandal that went too far; prep restarts so they get full time.
+  async reroll(playerId, isHost) {
+    if (this.phase !== 'prep' || this.rerolling || this.rerolls >= MAX_REROLLS) return;
+    if (!isHost && playerId !== this.victimId) return;
+    this.rerolling = true;
+    this.changed();
+    const round = this.asked, old = this.question;
+    let next;
+    if (this.source === 'ia') {
+      next = (await generateQuestions('apology', this.intensity, 1).catch((err) => console.error('AI reroll failed:', err.message)))?.[0];
+    }
+    if (!next) {
+      const pool = (Array.isArray(this.bank) ? this.bank : this.bank[this.intensity]).filter((q) => q !== old && !this.deck.slice(0, this.rounds).includes(q));
+      next = pool[Math.floor(Math.random() * pool.length)];
+    }
+    this.rerolling = false;
+    if (this.phase !== 'prep' || this.asked !== round) return this.changed(); // moved on meanwhile
+    if (next) {
+      this.question = next;
+      this.rerolls++;
+      this.timed('prep', PREP_MS, () => this.startLive());
+    }
+    this.changed();
   }
 
   tick(i) {
@@ -136,6 +181,12 @@ class ApologyRoom extends BaseRoom {
       victimId: this.victimId,
       victimName: victim?.name || '',
       phrases: shown ? this.phrases : [],
+      phrasesNeeded: PHRASES,
+      suggesterId: this.suggesterId,
+      suggesterName: this.players.get(this.suggesterId)?.name || '',
+      canReroll: this.phase === 'prep' && !this.rerolling && this.rerolls < MAX_REROLLS,
+      rerolling: !!this.rerolling,
+      rerolls: this.rerolls,
       ticked: [...this.ticked],
       voted: this.phase === 'judge' ? [...this.votes.keys()] : [],
       judges: this.judges().map((p) => p.id),
