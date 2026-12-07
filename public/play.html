@@ -76,6 +76,7 @@
       } else if (m.t === 'closed') {
         showJoin('La sala se cerró. ¡Gracias por jugar! Escribe un código nuevo para entrar a otra.');
       } else if (m.t === 'state' && session) {
+        if (!m.state.players.some((p) => p.id === session.playerId)) return showJoin('El anfitrión te sacó de la sala.');
         joinEl.classList.add('hidden');
         view.classList.remove('hidden');
         render(m.state);
