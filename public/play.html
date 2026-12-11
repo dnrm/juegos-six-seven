@@ -546,7 +546,6 @@
         if (fresh && s.stories.some((st) => st.top)) setTimeout(() => $('.ballot') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
       } else if (s.phase === 'ask') {
         const fresh = renderView(view, key, `${bar}
-          ${quizTitleHTML(s)}
           <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
           <div class="bar-track"><div class="bar-fill"></div></div>
           <div data-part="pick"></div>`, {
@@ -560,7 +559,6 @@
         const m = s.mine;
         const result = !m || m.i === null ? 'No alcanzaste a responder' : m.correct ? `¡Correcto! <span class="num">+${m.points}</span>` : 'Esta vez no';
         const fresh = renderView(view, key, `${bar}
-          ${quizTitleHTML(s)}
           <h2 class="title result-line ${m?.correct ? 'win' : ''}">${result}</h2>
           ${quizOptionsHTML(s, { mine: m?.i })}
           ${m ? `<p class="muted" style="margin-top:16px">Vas en el lugar <span class="num">${m.rank}</span> con <span class="num">${m.score}</span> puntos</p>` : ''}

@@ -476,4 +476,8 @@ div.quiz-opt { cursor: default; }
 .file-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 999px; cursor: pointer; font-weight: 600; }
 .file-btn:hover { background: var(--tint); }
 .quiz-track { flex-wrap: wrap; border-radius: 24px; }
-@media (max-width: 420px) { .quiz-opts { grid-template-columns: 1fr; } }
+/* phones: always 2x2, big square-ish tap targets (the question is on the host screen) */
+.phone .quiz-opts { gap: 10px; grid-auto-rows: minmax(150px, 1fr); }
+.phone .quiz-opt { flex-direction: column; justify-content: center; gap: 8px; min-height: 150px; padding: 12px; text-align: center; font-size: 1rem; overflow-wrap: anywhere; }
+.phone .quiz-opt .shape { font-size: 2rem; width: auto; }
+.phone .quiz-opt .grow { flex: none; }
