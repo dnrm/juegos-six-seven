@@ -560,6 +560,7 @@
         const result = !m || m.i === null ? 'No alcanzaste a responder' : m.correct ? `¡Correcto! <span class="num">+${m.points}</span>` : 'Esta vez no';
         const fresh = renderView(view, key, `${bar}
           <h2 class="title result-line ${m?.correct ? 'win' : ''}">${result}</h2>
+          ${m && m.i !== null && !m.correct ? `<div class="almost" role="status">${[...'Ahhhh Almost... Almost...'].map((c, k) => `<span style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</div>` : ''}
           ${quizOptionsHTML(s, { mine: m?.i })}
           ${m ? `<p class="muted" style="margin-top:16px">Vas en el lugar <span class="num">${m.rank}</span> con <span class="num">${m.score}</span> puntos</p>` : ''}
           <div data-part="next" style="margin-top:20px"></div>`, { next: next() });

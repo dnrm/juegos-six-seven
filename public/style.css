@@ -429,6 +429,11 @@ button.ballot-card:disabled { opacity: 0.45; cursor: default; }
 .sketch-img { display: block; width: min(100%, 48vh); aspect-ratio: 1; margin: 20px auto 0; background: #fff; border-radius: 24px; animation: enter 0.5s var(--ease) both; }
 .phone .sketch-img { width: 100%; }
 
+.almost { margin: 4px 0 18px; text-align: center; font-size: 1.8rem; font-weight: 700; color: var(--lavender); animation: almost-sway 2.4s ease-in-out infinite; }
+.almost span { display: inline-block; animation: almost-bob 0.9s ease-in-out infinite; animation-delay: calc(var(--k) * -0.07s); }
+@keyframes almost-sway { 0%, 100% { transform: rotate(-3deg) translateX(-8px); } 50% { transform: rotate(3deg) translateX(8px); } }
+@keyframes almost-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
 @media (prefers-reduced-motion: reduce) {
   .club-lights i, .club-lights b { animation: none; }
   .club-lights b { display: none; }

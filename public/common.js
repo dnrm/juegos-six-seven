@@ -187,9 +187,14 @@ const sfx = {
     for (let k = 1; k <= ticks; k++) tone(1200, { at: (1 - Math.cbrt(1 - k / ticks)) * ms / 1000, dur: 0.025, type: 'square', vol: 0.06 });
   },
   reveal: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.07, dur: 0.25, type: 'triangle', vol: 0.12 })),
-  fanfare: () => [[523, 0], [523, 0.15], [523, 0.3], [698, 0.45], [880, 0.75], [1047, 1.0]]
-    .forEach(([f, at]) => tone(f, { at, dur: at >= 1 ? 0.8 : 0.18, type: 'sawtooth', vol: 0.07 }))
+  // Podium sound: only the host screen has the mute button, so phones stay silent.
+  fanfare() {
+    if (muted || !document.querySelector('.mute')) return;
+    celebration.currentTime = 0;
+    celebration.play().catch(() => {}); // autoplay blocked until the first tap
+  }
 };
+const celebration = new Audio('/celebration.mp3');
 addEventListener('pointerdown', (e) => {
   audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume().then(() => e.target.closest?.('button') && sfx.click());
@@ -198,8 +203,11 @@ addEventListener('pointerdown', (e) => {
 
 // Countdown, driven by the server's remainingMs (avoids clock skew between devices).
 let timerInt;
+const ringtone = new Audio('/ringtone.mp3');
+const stopRingtone = () => ringtone.pause();
 function startTimer(remainingMs, total = 30000) {
   clearInterval(timerInt);
+  stopRingtone();
   const end = Date.now() + remainingMs;
   const tick = () => {
     const left = Math.max(0, end - Date.now());
@@ -212,12 +220,14 @@ function startTimer(remainingMs, total = 30000) {
       f?.parentElement.classList.toggle('low-bar', left < 6000);
     }
     if (f) f.style.transform = `scaleX(${left / total})`;
-    if (!left) clearInterval(timerInt);
+    // Host screen only (the mute button marks it): ringtone for the last 10 s.
+    if (left && left <= 10000 && ringtone.paused && !muted && document.querySelector('.mute')) { ringtone.currentTime = 0; ringtone.play().catch(() => {}); }
+    if (!left) { clearInterval(timerInt); stopRingtone(); }
   };
   tick();
   timerInt = setInterval(tick, 200);
 }
-const stopTimer = () => clearInterval(timerInt);
+const stopTimer = () => { clearInterval(timerInt); stopRingtone(); };
 
 // "¿Quién es más probable" in sans, the rest in pastel serif: the reference's mixed heading.
 const questionHTML = (s) => `<h1 class="q-title">¿Quién es más probable <span class="serif">que ${esc(s.question)}?</span></h1>`;
@@ -405,6 +415,7 @@ function celebrate() {
 function stopParty() {
   if (!document.body.classList.contains('party')) return; // only tear down a running podium party
   clearInterval(partyInt);
+  celebration.pause();
   window.confetti?.reset();
   sparkleTimers.forEach(clearTimeout);
   sparkleTimers = [];
