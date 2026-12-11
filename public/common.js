@@ -18,6 +18,8 @@ const ICONS = {
   crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
   sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
   muted: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>'
 };
 const icon = (name) => {
@@ -58,6 +60,25 @@ function renderView(view, key, full, parts = {}) {
   return fresh;
 }
 const forceRerender = () => { lastKey = null; };
+
+// Light/dark theme, remembered per device (default dark). A button in the corner on every page.
+function themeButton() {
+  const root = document.documentElement, b = document.createElement('button');
+  b.className = 'outline mute theme-toggle';
+  const paint = () => {
+    const light = root.dataset.theme === 'light';
+    b.innerHTML = icon(light ? 'moon' : 'sun');
+    b.setAttribute('aria-label', light ? 'Modo oscuro' : 'Modo claro');
+  };
+  b.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('theme', root.dataset.theme);
+    paint();
+  });
+  paint();
+  document.body.appendChild(b);
+}
+themeButton();
 
 // Sound effects, synthesized with Web Audio (no files). Browsers unlock audio on the first tap.
 let audioCtx, muted = localStorage.getItem('muted') === '1';
@@ -207,7 +228,7 @@ function wheelHTML(s) {
   const labels = s.challenges.map((c, i) =>
     `<div class="label" style="--a:${i * slice + slice / 2}deg"><span>${esc(c.label)}</span></div>`).join('');
   return `<div class="wheel-wrap">
-      <svg class="pointer" viewBox="0 0 28 34" aria-hidden="true"><path d="M2 2h24L14 32z" fill="currentColor" stroke="#0f0f0f" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="pointer" viewBox="0 0 28 34" aria-hidden="true"><path d="M2 2h24L14 32z" fill="currentColor" style="stroke:var(--bg)" stroke-width="2" stroke-linejoin="round"/></svg>
       <div class="wheel" style="background:conic-gradient(${grad})">${labels}</div>
       <div class="hub-dot">${icon('sparkle')}</div>
     </div>`;
