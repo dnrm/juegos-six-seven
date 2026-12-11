@@ -23,7 +23,7 @@ const GAMES = {
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const HOST_GRACE_MS = 10 * 60_000;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
 const STATIC = { '/vendor/confetti.js': require.resolve('canvas-confetti/dist/confetti.browser.js') };
 
 // ponytail: rooms live in memory on a single instance; a redeploy ends live games. Redis if we ever scale out.
@@ -67,7 +67,13 @@ const server = http.createServer(async (req, res) => {
   if (!file.startsWith(PUBLIC) && !STATIC[url.pathname]) return res.writeHead(403).end();
   fs.readFile(file, (err, data) => {
     if (err) return res.writeHead(404).end('No encontrado');
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(data);
+    const type = TYPES[path.extname(file)] || 'application/octet-stream';
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''); // Safari only plays audio from servers that answer Range
+    if (range && type.startsWith('audio/')) {
+      const start = range[1] ? Number(range[1]) : 0, end = Math.min(range[2] ? Number(range[2]) : data.length - 1, data.length - 1);
+      return res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${data.length}`, 'Content-Length': end - start + 1 }).end(data.subarray(start, end + 1));
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes' }).end(data);
   });
 });
 

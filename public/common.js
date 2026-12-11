@@ -205,6 +205,11 @@ addEventListener('pointerdown', (e) => {
 let timerInt;
 const ringtone = new Audio('/ringtone.mp3');
 const stopRingtone = () => ringtone.pause();
+// Safari/iOS only let an <audio> play later if it was started once during a tap: do a silent play on the first one.
+addEventListener('pointerdown', () => [celebration, ringtone].forEach((a) => {
+  a.muted = true;
+  a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+}), { once: true });
 function startTimer(remainingMs, total = 30000) {
   clearInterval(timerInt);
   stopRingtone();
