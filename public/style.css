@@ -473,5 +473,7 @@ div.quiz-opt { cursor: default; }
 .quiz-opt.right { box-shadow: 0 0 0 4px var(--text); }
 .quiz-opt.mine:not(.right) { box-shadow: 0 0 0 4px var(--edge); }
 .tv .quiz-opt { min-height: 120px; padding: 24px 32px; font-size: clamp(1.3rem, 2.4vw, 2.2rem); }
+.file-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 999px; cursor: pointer; font-weight: 600; }
+.file-btn:hover { background: var(--tint); }
 .quiz-track { flex-wrap: wrap; border-radius: 24px; }
 @media (max-width: 420px) { .quiz-opts { grid-template-columns: 1fr; } }

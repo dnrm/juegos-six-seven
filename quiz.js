@@ -53,7 +53,8 @@ class QuizRoom extends BaseRoom {
 
   reset() {
     super.reset();
-    this.quizzes = loadQuizzes();
+    this.uploaded ||= []; // quizzes the host loaded from a file in the lobby; they live with the room
+    this.quizzes = [...loadQuizzes(), ...this.uploaded];
     if (!this.quizzes.some((q) => q.id === this.quizId)) this.quizId = this.quizzes[0]?.id;
     this.quiz = null;
     this.current = null;
@@ -63,6 +64,23 @@ class QuizRoom extends BaseRoom {
 
   setQuiz(id) {
     if (this.phase === 'lobby' && this.quizzes.some((q) => q.id === id)) this.quizId = id;
+    this.error = null;
+    this.changed();
+  }
+
+  // Host loads a quiz JSON in the lobby: validated like the files, kept in memory for this room only.
+  addQuiz(data) {
+    if (this.phase !== 'lobby') return;
+    try {
+      if (this.uploaded.length >= 10) throw new Error('too many uploaded quizzes (max 10)');
+      const quiz = { id: `subido-${Date.now()}`, ...parseQuiz(data) };
+      this.uploaded.push(quiz);
+      this.quizzes.push(quiz);
+      this.quizId = quiz.id;
+      this.error = null;
+    } catch (err) {
+      this.error = `Archivo inválido: ${err.message}`;
+    }
     this.changed();
   }
 
@@ -71,7 +89,7 @@ class QuizRoom extends BaseRoom {
   }
 
   begin() {
-    this.quiz = loadQuizzes().find((q) => q.id === this.quizId); // re-read: edits to the JSON apply without a restart
+    this.quiz = [...loadQuizzes(), ...this.uploaded].find((q) => q.id === this.quizId); // re-read: edits to the JSON apply without a restart
     if (!this.quiz) {
       this.error = 'No hay cuestionarios. Agrega un archivo .json en la carpeta quizzes/.';
       return this.changed();

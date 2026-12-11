@@ -18,6 +18,21 @@ test('bundled quizzes are valid', () => {
   assert.ok(loadQuizzes().length >= 6);
 });
 
+test('host can load a quiz file in the lobby', () => {
+  const room = new QuizRoom('1234');
+  room.join('Ana');
+  room.addQuiz({ title: 'Mío', questions: [{ question: 'q', options: ['a', 'b'], answer: 'a' }] });
+  assert.strictEqual(room.snapshot().quizzes.at(-1).title, 'Mío');
+  assert.strictEqual(room.quizId, room.quizzes.at(-1).id, 'new quiz is selected');
+  room.addQuiz({ title: 'Roto', questions: [] });
+  assert.match(room.error, /inválido/);
+  room.start();
+  assert.strictEqual(room.question, 'q');
+  room.toLobby();
+  assert.ok(room.quizzes.some((q) => q.title === 'Mío'), 'kept after returning to the lobby');
+  room.close();
+});
+
 test('full game: speed scoring, hidden answer, podium', () => {
   const room = new QuizRoom('1234');
   const [a, b] = ['Ana', 'Beto'].map((n) => room.join(n).player.id);

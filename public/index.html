@@ -306,6 +306,13 @@
       document.querySelectorAll('.mode-title').forEach((h) => h.classList.toggle('hidden', f !== 'all'));
     });
 
+    document.addEventListener('change', async (e) => {
+      if (e.target.id !== 'quiz-file' || !e.target.files[0]) return;
+      try { api.send({ t: 'quizfile', data: JSON.parse(await e.target.files[0].text()) }); }
+      catch { alert('Ese archivo no es un JSON válido.'); }
+      e.target.value = '';
+    });
+
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
@@ -358,6 +365,7 @@
               </div>` : ''}
               ${s.game === 'quiz' ? `<div class="row" style="gap:16px">
                 <div class="track quiz-track" role="group" aria-label="Cuestionario" data-part="quiz"></div>
+                <label class="outline file-btn">Cargar .json<input id="quiz-file" type="file" accept=".json,application/json" hidden></label>
                 <span class="muted" data-part="quizHint"></span>
               </div>` : `<div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Número de rondas" data-part="rounds"></div>
