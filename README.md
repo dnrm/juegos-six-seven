@@ -24,7 +24,7 @@ No database. Rooms live in memory, so a redeploy ends games in progress.
 
 ## AI questions (optional)
 
-Put `OPENAI_API_KEY=...` in a `.env` file (or a Railway variable) and the lobby's **IA** option generates a fresh deck per game with OpenAI. `OPENAI_MODEL` overrides the default model (`gpt-5-mini`). Without a key the option is disabled.
+Put `OPENAI_API_KEY=...` in a `.env` file (or a Railway variable) and the lobby's **IA** option generates a fresh deck per game with OpenAI. `OPENAI_MODEL` overrides the default model (`gpt-5-mini`). Without a key the option is disabled. The same key powers **Generar con IA** in the Quiz lobby: type a topic and OpenAI writes a 10-question quiz, validated like an uploaded file and kept in memory for that room.
 
 ## Quiz JSON
 

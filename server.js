@@ -143,6 +143,7 @@ const handlers = {
   agree(ws, { value }) { ws.entry?.room.agree?.(ws.playerId, value); },
   choose(ws, { i }) { ws.entry?.room.choose?.(ws.playerId, i); },
   quizfile(ws, { data }) { if (ws.isHost) ws.entry?.room.addQuiz?.(data); },
+  aiquiz(ws, { topic }) { if (ws.isHost) ws.entry?.room.aiQuiz?.(topic); },
   quiz(ws, { id }) { if (ws.isHost) ws.entry?.room.setQuiz?.(id); },
   tick(ws, { i }) { ws.entry?.room.tick?.(i); },
   reroll(ws) { ws.entry?.room.reroll?.(ws.playerId, ws.isHost); },

@@ -306,6 +306,12 @@
       document.querySelectorAll('.mode-title').forEach((h) => h.classList.toggle('hidden', f !== 'all'));
     });
 
+    document.addEventListener('submit', (e) => {
+      if (e.target.id !== 'quiz-ai') return;
+      e.preventDefault();
+      api.send({ t: 'aiquiz', topic: $('#quiz-topic').value });
+    });
+
     document.addEventListener('change', async (e) => {
       if (e.target.id === 'quiz-select') return api.send({ t: 'quiz', id: e.target.value });
       if (e.target.id !== 'quiz-file' || !e.target.files[0]) return;
@@ -368,7 +374,11 @@
                 <select id="quiz-select" class="quiz-select" aria-label="Cuestionario" data-part="quiz"></select>
                 <label class="outline file-btn">Cargar .json<input id="quiz-file" type="file" accept=".json,application/json" hidden></label>
                 <span class="muted" data-part="quizHint"></span>
-              </div>` : `<div class="row" style="gap:16px">
+              </div>
+              ${s.aiAvailable ? `<form class="row" style="gap:12px" id="quiz-ai">
+                <input id="quiz-topic" maxlength="100" placeholder="Tema: ej. Los años 90, Dinosaurios…" aria-label="Tema del cuestionario" style="flex:1;min-width:200px;min-height:44px">
+                <span data-part="quizAi"></span>
+              </form>` : ''}` : `<div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Número de rondas" data-part="rounds"></div>
                 <span class="muted">${ROUND_HINTS[s.game]}</span>
               </div>`}
@@ -385,6 +395,7 @@
           source: sourceHTML(s),
           sourceHint: esc(sourceHint(s)),
           quiz: s.game === 'quiz' ? (s.quizzes.map((q) => `<option value="${q.id}" ${q.id === s.quizId ? 'selected' : ''}>${esc(q.title)} (${q.count})</option>`).join('') || '<option disabled>Sin cuestionarios</option>') : '',
+          quizAi: `<button class="outline" ${s.generatingQuiz ? 'disabled' : ''}>${s.generatingQuiz ? 'Generando…' : 'Generar con IA'}</button>`,
           quizHint: s.game === 'quiz' ? `${s.quizzes.find((q) => q.id === s.quizId)?.count || 0} preguntas · archivos .json en quizzes/` : '',
           rounds: s.roundOptions.map((n) => `<button data-act="rounds" data-n="${n}" class="${n === s.rounds ? 'on' : ''}" aria-pressed="${n === s.rounds}">${n}</button>`).join(''),
           start: `<div class="row" style="gap:16px"><button class="big primary" data-act="start" ${online < s.minPlayers ? 'disabled' : ''}>Empezar ${icon('arrow')}</button>

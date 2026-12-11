@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { BaseRoom } = require('./game');
+const { generateQuiz } = require('./ai');
 
 const DIR = path.join(__dirname, 'quizzes');
 const DEFAULT_SECONDS = 20;
@@ -78,18 +79,36 @@ class QuizRoom extends BaseRoom {
     this.changed();
   }
 
+  // Host asks OpenAI for a quiz on a topic; the result goes through the same validation as an uploaded file.
+  async aiQuiz(topic) {
+    topic = String(topic || '').trim().slice(0, 100);
+    if (this.phase !== 'lobby' || this.generatingQuiz) return;
+    if (!topic) { this.error = 'Escribe un tema para el cuestionario.'; return this.changed(); }
+    this.generatingQuiz = true;
+    this.error = null;
+    this.changed();
+    try {
+      this.addQuiz(await generateQuiz(topic), true);
+    } catch (err) {
+      console.error('AI quiz failed:', err.message);
+      this.error = 'No se pudo generar el cuestionario con IA. Intenta de nuevo.';
+    }
+    this.generatingQuiz = false;
+    this.changed();
+  }
+
   // Host loads a quiz JSON in the lobby: validated like the files, kept in memory for this room only.
-  addQuiz(data) {
+  addQuiz(data, fromAi) {
     if (this.phase !== 'lobby') return;
     try {
       if (this.uploaded.length >= 10) throw new Error('too many uploaded quizzes (max 10)');
-      const quiz = { id: `subido-${Date.now()}`, ...parseQuiz(data) };
+      const quiz = { id: `${fromAi ? 'ia' : 'subido'}-${Date.now()}`, ...parseQuiz(data) };
       this.uploaded.push(quiz);
       this.quizzes.push(quiz);
       this.quizId = quiz.id;
       this.error = null;
     } catch (err) {
-      this.error = `Archivo inválido: ${err.message}`;
+      this.error = `${fromAi ? 'Cuestionario de IA inválido' : 'Archivo inválido'}: ${err.message}`;
     }
     this.changed();
   }
@@ -177,6 +196,7 @@ class QuizRoom extends BaseRoom {
       ...super.snapshot(),
       quizzes: this.phase === 'lobby' ? this.quizzes.map(({ id, title, questions }) => ({ id, title, count: questions.length })) : [],
       quizId: this.quizId,
+      generatingQuiz: Boolean(this.generatingQuiz),
       questionNumber: this.asked,
       totalQuestions: this.quiz?.questions.length || 0,
       durationMs: q ? q.time * 1000 : 0,

@@ -72,4 +72,48 @@ async function generateQuestions(game, intensity, count) {
   return questions.slice(0, count); // fewer than asked is fine: decks cycle
 }
 
-module.exports = { generateQuestions, generateChallenges, clean };
+// A full multiple-choice quiz on any topic, in the shape quiz.js's parseQuiz validates.
+async function generateQuiz(topic, count = 10) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error('OPENAI_API_KEY is not set');
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(60_000),
+    body: JSON.stringify({
+      model: MODEL,
+      messages: [
+        { role: 'system', content: 'Eres un creador de cuestionarios tipo Kahoot. Escribes en español, con datos verdaderos y verificables. Cada pregunta tiene exactamente 4 opciones y una sola correcta; varía la posición de la correcta.' },
+        { role: 'user', content: `Crea un cuestionario de ${count} preguntas sobre: ${topic}. Mezcla fáciles y difíciles. "answer" es el índice (desde 0) de la opción correcta.` }
+      ],
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'quiz',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' },
+              questions: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { question: { type: 'string' }, options: { type: 'array', items: { type: 'string' } }, answer: { type: 'integer' } },
+                  required: ['question', 'options', 'answer'],
+                  additionalProperties: false
+                }
+              }
+            },
+            required: ['title', 'questions'],
+            additionalProperties: false
+          }
+        }
+      }
+    })
+  });
+  if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  return JSON.parse((await res.json()).choices?.[0]?.message?.content || '{}');
+}
+
+module.exports = { generateQuiz, generateQuestions, generateChallenges, clean };
