@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>Creador de quizzes · juegos six seven</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    main { max-width: 760px; }
+    .qcard { display: grid; gap: 12px; }
+    .qhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .qhead .num { font-family: var(--serif); font-size: 1.4rem; color: var(--muted); margin-right: auto; }
+    .qhead button, .orow button { min-height: 40px; padding: 6px 14px; }
+    .orow { display: flex; align-items: center; gap: 10px; }
+    .orow input[type=radio] { width: 24px; min-height: 24px; height: 24px; flex: none; accent-color: var(--pistachio); }
+    .orow .shape { width: 1.2em; text-align: center; flex: none; }
+    .small { display: flex; gap: 12px; flex-wrap: wrap; }
+    .small label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+    .small input { width: 9em; min-height: 44px; }
+    #errors { color: var(--rose); font-weight: 500; }
+    #errors li { margin-left: 1.2em; }
+  </style>
+</head>
+<body class="phone">
+  <main>
+    <div class="topbar"><span class="brandmark"><span data-icon="sparkle"></span> juegos six seven</span>
+      <button class="outline quit" onclick="location.href='/'"><span data-icon="home"></span> Inicio</button></div>
+    <h1 class="title">Creador <span class="serif tint-lavender">de quizzes</span></h1>
+    <p class="lede" style="margin:8px 0 20px">Escribe tus preguntas, marca la respuesta correcta y descarga el archivo .json. Guárdalo en la carpeta <strong>quizzes/</strong> y aparecerá en el lobby del Quiz.</p>
+
+    <div class="stack" style="gap:16px">
+      <div class="card stack" style="gap:8px">
+        <label for="title">Título del quiz</label>
+        <input id="title" maxlength="60" placeholder="Ej. Cultura general" autocomplete="off">
+      </div>
+      <div id="list" class="stack" style="gap:16px"></div>
+      <button class="outline block" data-act="add-q">+ Agregar pregunta</button>
+      <ul id="errors" role="alert"></ul>
+      <div class="row" style="gap:12px">
+        <button class="big primary" data-act="export">Descargar .json</button>
+        <label class="outline" style="display:inline-flex;align-items:center;min-height:60px;padding:0 24px;border:1px solid var(--edge);border-radius:999px;cursor:pointer;font-weight:600">
+          Importar .json<input id="file" type="file" accept=".json,application/json" hidden></label>
+        <button class="outline" data-act="clear">Empezar de nuevo</button>
+      </div>
+    </div>
+  </main>
+  <script src="/common.js"></script>
+  <script>
+    // ponytail: the rules below mirror parseQuiz() in quiz.js (the source of truth); keep them in sync.
+    const SHAPES = ['▲', '◆', '●', '■'], DEFAULT_TIME = 20, DEFAULT_POINTS = 1000, KEY = 'quizDraft';
+    const blank = () => ({ question: '', options: ['', ''], answer: 0, time: '', points: '' });
+    let quiz = JSON.parse(localStorage.getItem(KEY) || 'null') || { title: '', questions: [blank()] };
+    const save = () => localStorage.setItem(KEY, JSON.stringify(quiz));
+
+    function render() {
+      $('#title').value = quiz.title;
+      $('#list').innerHTML = quiz.questions.map((q, n) => `
+        <div class="card qcard" data-n="${n}">
+          <div class="qhead"><span class="num">Pregunta ${n + 1}</span>
+            <button class="outline" data-act="up" ${n ? '' : 'disabled'} aria-label="Subir">↑</button>
+            <button class="outline" data-act="down" ${n < quiz.questions.length - 1 ? '' : 'disabled'} aria-label="Bajar">↓</button>
+            <button class="outline" data-act="del-q" ${quiz.questions.length > 1 ? '' : 'disabled'}>Eliminar</button></div>
+          <input data-f="question" maxlength="200" placeholder="Escribe la pregunta" value="${esc(q.question)}" autocomplete="off">
+          <p class="muted" style="margin:0">Marca la respuesta correcta</p>
+          ${q.options.map((o, i) => `<div class="orow">
+            <input type="radio" name="a${n}" data-f="answer" data-o="${i}" ${q.answer === i ? 'checked' : ''} aria-label="Correcta">
+            <span class="shape" aria-hidden="true">${SHAPES[i]}</span>
+            <input data-f="option" data-o="${i}" maxlength="100" placeholder="Opción ${i + 1}" value="${esc(o)}" autocomplete="off">
+            <button class="outline" data-act="del-o" data-o="${i}" ${q.options.length > 2 ? '' : 'disabled'} aria-label="Quitar opción">✕</button></div>`).join('')}
+          <div class="small">
+            ${q.options.length < 4 ? `<button class="outline" data-act="add-o">+ Opción</button>` : ''}
+            <label>Segundos (5-120)<input data-f="time" type="number" min="5" max="120" placeholder="${DEFAULT_TIME}" value="${esc(q.time)}"></label>
+            <label>Puntos<input data-f="points" type="number" min="1" placeholder="${DEFAULT_POINTS}" value="${esc(q.points)}"></label>
+          </div>
+        </div>`).join('');
+    }
+
+    function errors() {
+      const out = [];
+      if (!quiz.title.trim()) out.push('Falta el título del quiz.');
+      quiz.questions.forEach((q, n) => {
+        const at = `Pregunta ${n + 1}`;
+        if (!q.question.trim()) out.push(`${at}: falta el texto de la pregunta.`);
+        if (q.options.some((o) => !o.trim())) out.push(`${at}: hay opciones vacías.`);
+        const t = q.time === '' ? DEFAULT_TIME : Number(q.time), p = q.points === '' ? DEFAULT_POINTS : Number(q.points);
+        if (!(t >= 5 && t <= 120)) out.push(`${at}: los segundos deben estar entre 5 y 120.`);
+        if (!(p > 0)) out.push(`${at}: los puntos deben ser mayores que 0.`);
+      });
+      return out;
+    }
+
+    const showErrors = (list) => { $('#errors').innerHTML = list.map((e) => `<li>${esc(e)}</li>`).join(''); };
+
+    function exportJson() {
+      const errs = errors();
+      showErrors(errs);
+      if (errs.length) return;
+      const data = {
+        title: quiz.title.trim(),
+        questions: quiz.questions.map((q) => ({
+          question: q.question.trim(),
+          options: q.options.map((o) => o.trim()),
+          answer: q.answer,
+          ...(q.time !== '' && Number(q.time) !== DEFAULT_TIME && { time: Number(q.time) }),
+          ...(q.points !== '' && Number(q.points) !== DEFAULT_POINTS && { points: Number(q.points) })
+        }))
+      };
+      const name = data.title.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'quiz';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }));
+      a.download = `${name}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // Accepts anything parseQuiz() accepts: `answer` as index or option text.
+    function importJson(text) {
+      try {
+        const d = JSON.parse(text);
+        if (typeof d.title !== 'string' || !Array.isArray(d.questions) || !d.questions.length) throw new Error('El archivo necesita "title" y una lista "questions".');
+        quiz = {
+          title: d.title,
+          questions: d.questions.map((q, n) => {
+            const options = Array.isArray(q.options) ? q.options.slice(0, 4).map(String) : ['', ''];
+            while (options.length < 2) options.push('');
+            const answer = typeof q.answer === 'string' ? Math.max(0, options.indexOf(q.answer)) : Number.isInteger(q.answer) && q.answer < options.length ? q.answer : 0;
+            return { question: String(q.question ?? ''), options, answer, time: q.time ?? '', points: q.points ?? '' };
+          })
+        };
+        save(); render(); showErrors([]);
+      } catch (err) {
+        showErrors([`No se pudo importar: ${err.message}`]);
+      }
+    }
+
+    $('#title').addEventListener('input', (e) => { quiz.title = e.target.value; save(); });
+    $('#file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) importJson(await f.text()); e.target.value = ''; });
+
+    // Typing updates state only (no re-render, so focus isn't lost); structure changes re-render.
+    $('#list').addEventListener('input', (e) => {
+      const f = e.target.dataset.f, n = e.target.closest('[data-n]')?.dataset.n;
+      if (!f || n === undefined) return;
+      const q = quiz.questions[n], o = Number(e.target.dataset.o);
+      if (f === 'option') q.options[o] = e.target.value;
+      else if (f === 'answer') q.answer = o;
+      else q[f] = e.target.value;
+      save();
+    });
+
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const n = Number(b.closest('[data-n]')?.dataset.n), qs = quiz.questions, o = Number(b.dataset.o);
+      switch (b.dataset.act) {
+        case 'add-q': qs.push(blank()); break;
+        case 'del-q': qs.splice(n, 1); break;
+        case 'up': [qs[n - 1], qs[n]] = [qs[n], qs[n - 1]]; break;
+        case 'down': [qs[n + 1], qs[n]] = [qs[n], qs[n + 1]]; break;
+        case 'add-o': qs[n].options.push(''); break;
+        case 'del-o': qs[n].options.splice(o, 1); qs[n].answer = qs[n].answer === o ? 0 : qs[n].answer > o ? qs[n].answer - 1 : qs[n].answer; break;
+        case 'clear': if (!confirm('¿Borrar todo y empezar de nuevo?')) return; quiz = { title: '', questions: [blank()] }; showErrors([]); break;
+        case 'export': return exportJson();
+        default: return;
+      }
+      save(); render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

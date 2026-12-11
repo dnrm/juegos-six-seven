@@ -1,0 +1,11 @@
+{
+  "title": "Cultura general",
+  "questions": [
+    { "question": "¿Cuál es la capital de Francia?", "options": ["Roma", "París", "Madrid", "Berlín"], "answer": 1 },
+    { "question": "¿Cuántos planetas tiene el sistema solar?", "options": ["7", "8", "9", "10"], "answer": 1 },
+    { "question": "¿Qué océano es el más grande?", "options": ["Atlántico", "Índico", "Pacífico", "Ártico"], "answer": "Pacífico" },
+    { "question": "¿Quién pintó la Mona Lisa?", "options": ["Van Gogh", "Picasso", "Da Vinci", "Dalí"], "answer": 2, "time": 15 },
+    { "question": "¿Cuál es el elemento químico del oro?", "options": ["Ag", "Au", "Fe", "Gd"], "answer": 1, "time": 15 },
+    { "question": "¿Cuánto es 6 × 7?", "options": ["36", "42", "49", "67"], "answer": 1, "time": 10, "points": 2000 }
+  ]
+}

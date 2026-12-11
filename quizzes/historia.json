@@ -1,0 +1,11 @@
+{
+  "title": "Historia",
+  "questions": [
+    { "question": "¿En qué año llegó Colón a América?", "options": ["1392", "1492", "1592", "1692"], "answer": 1 },
+    { "question": "¿Qué civilización construyó las pirámides de Giza?", "options": ["Romana", "Maya", "Egipcia", "Griega"], "answer": "Egipcia" },
+    { "question": "¿Quién fue el primer presidente de Estados Unidos?", "options": ["Lincoln", "Jefferson", "Washington", "Adams"], "answer": 2 },
+    { "question": "¿En qué año cayó el Muro de Berlín?", "options": ["1979", "1985", "1989", "1991"], "answer": 2, "time": 25 },
+    { "question": "¿Qué imperio fue gobernado por Julio César?", "options": ["Otomano", "Romano", "Persa", "Azteca"], "answer": 1, "time": 15 },
+    { "question": "¿Quién fue el líder de la independencia de Venezuela, Colombia, Ecuador, Perú y Bolivia?", "options": ["San Martín", "Bolívar", "Hidalgo", "O'Higgins"], "answer": 1, "time": 20, "points": 1500 }
+  ]
+}

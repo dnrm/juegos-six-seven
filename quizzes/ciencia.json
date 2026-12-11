@@ -1,0 +1,12 @@
+{
+  "title": "Ciencia",
+  "questions": [
+    { "question": "¿Qué planeta es conocido como el planeta rojo?", "options": ["Venus", "Marte", "Júpiter", "Mercurio"], "answer": 1 },
+    { "question": "¿Qué gas respiramos principalmente para vivir?", "options": ["Oxígeno", "Nitrógeno", "Hidrógeno", "Helio"], "answer": "Oxígeno" },
+    { "question": "¿Cuántos huesos tiene un adulto?", "options": ["186", "206", "226", "256"], "answer": 1, "time": 25 },
+    { "question": "¿Cuál es el animal terrestre más rápido?", "options": ["León", "Caballo", "Guepardo", "Avestruz"], "answer": 2 },
+    { "question": "¿A cuántos grados Celsius hierve el agua al nivel del mar?", "options": ["90", "100", "110", "120"], "answer": 1, "time": 10 },
+    { "question": "¿Qué órgano bombea la sangre?", "options": ["Pulmón", "Hígado", "Riñón", "Corazón"], "answer": 3, "time": 10 },
+    { "question": "¿Cuál es el símbolo químico del sodio?", "options": ["So", "Na", "Sd", "S"], "answer": 1, "time": 15, "points": 1500 }
+  ]
+}

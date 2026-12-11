@@ -32,6 +32,21 @@
       <div class="games">
         <article class="card game">
           <div class="art">
+            <p class="serif">¿Cuál es la capital de Francia?</p>
+            <p class="flag-line" style="font-size:1rem;justify-self:start">▲ Roma &nbsp;◆ París &nbsp;● Madrid &nbsp;■ Berlín</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Quiz</h2>
+            <p class="muted">Estilo Kahoot: responde preguntas de opción múltiple desde tu celular. Más rápido, más puntos. Las preguntas y respuestas correctas salen de archivos JSON.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">1+ jugadores</span><span class="pill">archivos .json</span></span>
+            <span class="row" style="gap:8px"><button class="outline" onclick="location.href='/builder.html'">Crear quiz</button>
+            <button class="primary" data-act="create" data-game="quiz">Crear sala <span data-icon="arrow"></span></button></span>
+          </div>
+        </article>
+        <article class="card game">
+          <div class="art">
             <p class="serif">¿Quién es más probable que se duerma en su propia fiesta?</p>
           </div>
           <div class="stack" style="gap:8px">
@@ -206,6 +221,19 @@
             <button class="primary" onclick="location.href='/palabra.html'">Jugar <span data-icon="arrow"></span></button>
           </div>
         </article>
+        <article class="card game">
+          <div class="art">
+            <p class="serif">Tus preguntas, tus respuestas, tu quiz.</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <h2 style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em">Creador de quizzes</h2>
+            <p class="muted">Arma un quiz con tus preguntas y descárgalo como archivo .json para usarlo en el juego Quiz. También puedes importar uno para editarlo.</p>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="row" style="gap:8px"><span class="pill">sin sala</span></span>
+            <button class="primary" onclick="location.href='/builder.html'">Crear <span data-icon="arrow"></span></button>
+          </div>
+        </article>
       </div>
       </section>
       <p class="muted" style="margin-top:20px">Más juegos muy pronto.</p>
@@ -288,6 +316,7 @@
       else if (act === 'hub') { if (view.querySelector('.quit[data-act="lobby"]')) api.send({ t: 'lobby' }); peekHub(); } // stop the game, keep everyone in the room
       else if (act === 'kick') { if (confirm(`¿Expulsar a ${b.textContent.trim()}?`)) api.send({ t: 'kick', id: b.dataset.id }); }
       else if (act === 'source') api.send({ t: 'source', source: b.dataset.id });
+      else if (act === 'quiz') api.send({ t: 'quiz', id: b.dataset.id });
       else if (act === 'intensity') api.send({ t: 'intensity', intensity: b.dataset.id });
       else if (act === 'rounds') api.send({ t: 'rounds', rounds: Number(b.dataset.n) });
       else if (act === 'close') api.send({ t: 'close' });
@@ -327,10 +356,13 @@
                 <div class="track" role="group" aria-label="Intensidad de las preguntas" data-part="intensity"></div>
                 <span class="muted" data-part="intensityHint"></span>
               </div>` : ''}
-              <div class="row" style="gap:16px">
+              ${s.game === 'quiz' ? `<div class="row" style="gap:16px">
+                <div class="track quiz-track" role="group" aria-label="Cuestionario" data-part="quiz"></div>
+                <span class="muted" data-part="quizHint"></span>
+              </div>` : `<div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Número de rondas" data-part="rounds"></div>
                 <span class="muted">${ROUND_HINTS[s.game]}</span>
-              </div>
+              </div>`}
               ${s.settings.includes('source') ? `<div class="row" style="gap:16px">
                 <div class="track" role="group" aria-label="Origen de las preguntas" data-part="source"></div>
                 <span class="muted" data-part="sourceHint"></span>
@@ -343,6 +375,8 @@
           intensityHint: esc(levelOf(s).hint),
           source: sourceHTML(s),
           sourceHint: esc(sourceHint(s)),
+          quiz: s.game === 'quiz' ? (s.quizzes.map((q) => `<button data-act="quiz" data-id="${q.id}" class="${q.id === s.quizId ? 'on' : ''}" aria-pressed="${q.id === s.quizId}">${esc(q.title)}</button>`).join('') || '<span class="muted" style="padding:10px 18px">Sin cuestionarios</span>') : '',
+          quizHint: s.game === 'quiz' ? `${s.quizzes.find((q) => q.id === s.quizId)?.count || 0} preguntas · archivos .json en quizzes/` : '',
           rounds: s.roundOptions.map((n) => `<button data-act="rounds" data-n="${n}" class="${n === s.rounds ? 'on' : ''}" aria-pressed="${n === s.rounds}">${n}</button>`).join(''),
           start: `<div class="row" style="gap:16px"><button class="big primary" data-act="start" ${online < s.minPlayers ? 'disabled' : ''}>Empezar ${icon('arrow')}</button>
             <span class="muted">${online < s.minPlayers ? `Se necesitan al menos ${s.minPlayers} jugadores` : `${online} jugadores listos`}</span></div>
@@ -689,6 +723,29 @@
           <h1 class="q-title">Las historias, <span class="serif">reveladas</span></h1>
           ${storiesHTML(s)}${next}`, { nexts: nextsText(s) });
         if (fresh && s.stories.some((st) => st.top)) setTimeout(() => $('.ballot') && burst({ particleCount: 80, origin: { y: 0.4 } }), 500);
+      } else if (s.phase === 'ask') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          ${quizTitleHTML(s)}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          ${quizOptionsHTML(s)}
+          <div class="row" style="margin-top:28px;justify-content:space-between">
+            <div class="players" data-part="players"></div>
+            <span class="pill" data-part="answered"></span>
+          </div>`, {
+          players: playersHTML(s, s.answered),
+          answered: `<span class="num">${s.answered.length}/${online}</span> respondieron`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'solution') {
+        const fresh = renderView(view, key, `
+          ${topbar(s, roomPill)}
+          ${quizTitleHTML(s)}
+          ${quizOptionsHTML(s)}
+          ${quizBoardHTML(s)}
+          ${next}`, { nexts: nextsText(s) });
+        if (fresh && s.counts[s.correct]) setTimeout(() => $('.quiz-opts') && burst({ particleCount: 60, origin: { y: 0.4 } }), 400);
       } else if (s.phase === 'podium') {
         const fresh = renderView(view, key, `
           ${topbar(s, roomPill)}

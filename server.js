@@ -14,9 +14,10 @@ const { RedFlagRoom } = require('./redflag');
 const { SketchRoom } = require('./sketch');
 const { ApologyRoom } = require('./apology');
 const { CorpseRoom } = require('./corpse');
+const { QuizRoom } = require('./quiz');
 const GAMES = {
   probable: Room, census: CensusRoom, duel: DuelRoom, excuse: ExcuseRoom, worst: WorstRoom,
-  impostor: ImpostorRoom, opinion: OpinionRoom, redflag: RedFlagRoom, sketch: SketchRoom, apology: ApologyRoom, corpse: CorpseRoom
+  impostor: ImpostorRoom, opinion: OpinionRoom, redflag: RedFlagRoom, sketch: SketchRoom, apology: ApologyRoom, corpse: CorpseRoom, quiz: QuizRoom
 };
 
 const PORT = process.env.PORT || 3000;
@@ -140,6 +141,8 @@ const handlers = {
   answer(ws, { text }) { ws.entry?.room.answer?.(ws.playerId, text); },
   guess(ws, { target }) { ws.entry?.room.guess?.(ws.playerId, target); },
   agree(ws, { value }) { ws.entry?.room.agree?.(ws.playerId, value); },
+  choose(ws, { i }) { ws.entry?.room.choose?.(ws.playerId, i); },
+  quiz(ws, { id }) { if (ws.isHost) ws.entry?.room.setQuiz?.(id); },
   tick(ws, { i }) { ws.entry?.room.tick?.(i); },
   reroll(ws) { ws.entry?.room.reroll?.(ws.playerId, ws.isHost); },
   pass(ws) { ws.entry?.room.pass?.(ws.playerId); },

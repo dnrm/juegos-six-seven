@@ -66,6 +66,7 @@ const forceRerender = () => { lastKey = null; };
 function themeButton() {
   const root = document.documentElement, b = document.createElement('button');
   b.className = 'outline mute theme-toggle';
+  b.dataset.label = 'Tema';
   const paint = () => {
     const light = root.dataset.theme === 'light';
     b.innerHTML = icon(light ? 'moon' : 'sun');
@@ -87,6 +88,7 @@ let audioCtx, muted = localStorage.getItem('muted') === '1';
 function muteButton() {
   const b = document.createElement('button');
   b.className = 'outline mute';
+  b.dataset.label = 'Sonido';
   const paint = () => {
     b.innerHTML = icon(muted ? 'muted' : 'sound');
     b.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
@@ -102,6 +104,7 @@ function muteButton() {
 function clubButton() {
   const root = document.documentElement, b = document.createElement('button');
   b.className = 'outline mute club-toggle';
+  b.dataset.label = 'Celebrar';
   b.innerHTML = icon('sparkle');
   b.setAttribute('aria-label', 'Modo celebración');
   const paint = () => {
@@ -125,6 +128,7 @@ const BRAINROT = ['/brainrot/tung.png', '/brainrot/tralalero.webp'];
 function brainrotButton() {
   const root = document.documentElement, b = document.createElement('button');
   b.className = 'outline mute brainrot-toggle';
+  b.dataset.label = 'Brainrot';
   b.innerHTML = icon('face');
   b.setAttribute('aria-label', 'Modo brainrot');
   const paint = () => {
@@ -141,8 +145,27 @@ function brainrotButton() {
   const r = (a, z) => a + Math.random() * (z - a);
   // 10 of each, every one with its own size, speed, start point and spin direction
   wrap.innerHTML = BRAINROT.flatMap((src) => Array.from({ length: 10 }, () =>
-    `<div class="dancer" style="--w:${r(70, 170).toFixed()}px;animation-duration:${r(4, 10).toFixed(1)}s;animation-delay:-${r(0, 10).toFixed(1)}s"><div style="animation-duration:${r(3, 8).toFixed(1)}s;animation-delay:-${r(0, 8).toFixed(1)}s"><img src="${src}" alt="" style="animation-duration:${r(1, 3).toFixed(1)}s;animation-direction:${Math.random() < 0.5 ? 'reverse' : 'normal'}"></div></div>`)).join('');
+    `<div class="dancer" style="--w:${r(70, 170).toFixed()}px"><div><img src="${src}" alt="" style="animation-duration:${r(1, 3).toFixed(1)}s;animation-direction:${Math.random() < 0.5 ? 'reverse' : 'normal'}"></div></div>`)).join('');
   document.body.append(b, wrap);
+  // Physics: everyone drops in from above the screen (staggered), bounces off the floor and walls.
+  const ds = [...wrap.children].map((el) => ({ el, img: el.querySelector('img'), w: parseFloat(el.style.getPropertyValue('--w')) }));
+  let active = false, last = 0;
+  const drop = (d) => { d.h = d.w; d.x = r(0, innerWidth - d.w); d.y = -d.w - r(0, 1500); d.vx = r(-300, 300); d.vy = 0; };
+  (function tick(t) {
+    requestAnimationFrame(tick);
+    const on = document.body.classList.contains('party') && root.classList.contains('brainrot');
+    if (on !== active) { active = on; last = t; if (on) ds.forEach(drop); }
+    if (!on) return;
+    const dt = Math.min((t - last) / 1000, 0.05);
+    last = t;
+    for (const d of ds) {
+      d.h = d.w * (d.img.naturalHeight / d.img.naturalWidth || 1);
+      d.vy += 1800 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+      if (d.y > innerHeight - d.h) { d.y = innerHeight - d.h; d.vy = -d.vy * 0.8; if (d.vy > -200) d.vy = -r(900, 1500); } // ponytail: never settles, re-kicked so the party stays lively
+      if (d.x < 0 || d.x > innerWidth - d.w) { d.x = Math.min(Math.max(d.x, 0), innerWidth - d.w); d.vx = -d.vx; }
+      d.el.style.transform = `translate(${d.x}px,${d.y}px)`;
+    }
+  })(0);
 }
 function tone(freq, { at = 0, dur = 0.08, type = 'sine', vol = 0.15, to } = {}) {
   if (muted || !audioCtx || audioCtx.state !== 'running') return;
@@ -205,7 +228,7 @@ const quitHTML = (s) => s.phase === 'podium' ? '' : s.phase === 'lobby'
   : `<button class="outline quit" data-act="lobby">${icon('again')} Volver al lobby</button><button class="outline quit" data-act="hub">${icon('users')} Cambiar de juego</button><button class="outline quit" data-act="close">${icon('home')} Salir</button>`;
 const topbar = (s, extra = '') => `<div class="topbar">
     <span class="brandmark">${icon('sparkle')} juegos six seven</span>
-    <span class="row">${extra}${s.remainingMs ? `<button class="outline quit" data-act="skip">Saltar</button>` : ''}${quitHTML(s)}${s.questionNumber ? `${s.settings.includes('intensity') ? levelPill(s) : ''}<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>
+    <span class="row">${extra}${s.remainingMs ? `<button class="outline quit" data-act="skip">Saltar</button>` : ''}${quitHTML(s)}${s.questionNumber ? `${s.settings.includes('intensity') ? levelPill(s) : ''}${s.game === 'quiz' ? '' : `<span class="pill">Ronda <span class="num">${s.round}/${s.rounds}</span></span>`}
       ${s.game === 'census' || s.game === 'opinion'
         ? (s.answer ? `<span class="pill">${s.game === 'opinion' ? 'Opinión' : 'Respuesta'} <span class="num">${s.answer.index}/${s.answer.total}</span></span>` : '')
         : s.game === 'redflag' ? (s.date ? `<span class="pill">Cita <span class="num">${s.date.index}/${s.date.total}</span></span>` : '')
@@ -318,7 +341,7 @@ const apologyResultHTML = (s) => {
 function podiumHTML(s) {
   const [a, b, c, ...rest] = s.podium;
   const plural = (n) => `${s.game === 'probable' ? 'voto' : 'punto'}${n === 1 ? '' : 's'}`;
-  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>', impostor: 'tiene <span class="serif tint-lavender">el mejor olfato!</span>', opinion: 'tiene <span class="serif tint-lavender">las opiniones más polémicas!</span>', redflag: 'es <span class="serif tint-lavender">el mejor partido!</span>', sketch: 'es <span class="serif tint-lavender">el mejor retratista!</span>', apology: 'es <span class="serif tint-lavender">el rey de las disculpas!</span>', corpse: 'es <span class="serif tint-lavender">el mejor narrador!</span>' };
+  const crown = { probable: 'es <span class="serif tint-lavender">el más probable!</span>', census: 'es quien <span class="serif tint-lavender">mejor conoce al grupo!</span>', duel: 'tiene <span class="serif tint-lavender">el mejor ingenio!</span>', excuse: 'tiene <span class="serif tint-lavender">las mejores excusas!</span>', worst: 'dio <span class="serif tint-lavender">las peores respuestas!</span>', impostor: 'tiene <span class="serif tint-lavender">el mejor olfato!</span>', opinion: 'tiene <span class="serif tint-lavender">las opiniones más polémicas!</span>', redflag: 'es <span class="serif tint-lavender">el mejor partido!</span>', sketch: 'es <span class="serif tint-lavender">el mejor retratista!</span>', apology: 'es <span class="serif tint-lavender">el rey de las disculpas!</span>', corpse: 'es <span class="serif tint-lavender">el mejor narrador!</span>', quiz: 'es <span class="serif tint-lavender">el más sabio!</span>' };
   const step = (p, cls, place) => p ? `<div class="step ${cls}">
       ${medal(place)}
       <div><div class="pname">${esc(p.name)}</div></div>
@@ -388,6 +411,22 @@ function stopParty() {
   document.querySelectorAll('.sparkle').forEach((el) => el.remove());
   document.body.classList.remove('party');
 }
+
+// ---------- Quiz (JSON) ----------
+const QUIZ_SHAPES = ['▲', '◆', '●', '■'], QUIZ_COLORS = ['var(--rose)', 'var(--sky)', 'var(--butter)', 'var(--mint)'];
+// Host: plain tiles. Phone (`pick`): buttons. After the question closes the right one is marked and each shows how many chose it.
+function quizOptionsHTML(s, { pick = false, mine = null } = {}) {
+  const solved = s.correct !== null;
+  const tag = pick ? 'button' : 'div';
+  return `<div class="quiz-opts">${s.options.map((o, i) =>
+    `<${tag} class="quiz-opt ${solved ? (i === s.correct ? 'right' : 'dim') : ''} ${mine === i ? 'mine' : ''}" style="--c:${QUIZ_COLORS[i]}" ${pick ? `data-act="choose" data-i="${i}"` : ''}>
+      <span class="shape" aria-hidden="true">${QUIZ_SHAPES[i]}</span><span class="grow">${esc(o)}</span>${solved ? `<span class="cnt num">${s.counts[i]}</span>` : ''}
+    </${tag}>`).join('')}</div>`;
+}
+const quizBoardHTML = (s) => `<ol class="rest">${s.board.map((p, i) => `<li><span class="place">${i + 1}</span>
+  <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+  <span class="grow">${esc(p.name)}</span>${p.gained ? `<span class="muted">+${p.gained}</span>` : ''}<span class="num">${p.score}</span></li>`).join('')}</ol>`;
+const quizTitleHTML = (s) => `<div class="q-small"><h1 class="q-title"><span class="serif">${esc(s.question)}</span></h1></div>`;
 
 // ---------- Censo de amigos ----------
 const censusQuestionHTML = (s) => s.game === 'opinion'

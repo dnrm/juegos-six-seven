@@ -9,7 +9,7 @@
 <div id="list" class="stack" style="gap:12px;margin-top:24px"></div>
 </main>
 <script>
-const games = ['probable', 'census', 'duel', 'excuse', 'worst', 'impostor', 'opinion', 'redflag', 'sketch', 'apology', 'corpse'], phases = [['lobby', 'Lobby'], ['start', 'Primera pantalla'], ['podium', 'Podio']];
+const games = ['probable', 'census', 'duel', 'excuse', 'worst', 'impostor', 'opinion', 'redflag', 'sketch', 'apology', 'corpse', 'quiz'], phases = [['lobby', 'Lobby'], ['start', 'Primera pantalla'], ['podium', 'Podio']];
 document.getElementById('list').innerHTML = games.map((g) => `<div class="row" style="gap:8px"><strong style="width:7em">${g}</strong>${phases.map(([p, l]) => `<a class="pill" href="/?testing=${g}:${p}" target="_blank">${l}</a>`).join('')}</div>`).join('') +
   `<div class="row" style="gap:8px"><strong style="width:7em">otros</strong><a class="pill" href="/" target="_blank">Hub</a><a class="pill" href="/play.html" target="_blank">Jugador</a><a class="pill" href="/palabra.html" target="_blank">Palabra</a><a class="pill" href="/fabrica.html" target="_blank">Fábrica</a></div>`;
 </script></body></html>

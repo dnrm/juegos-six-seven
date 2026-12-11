@@ -92,6 +92,7 @@
       if (b.dataset.act === 'vote') api.send({ t: 'vote', target: b.dataset.id });
       if (b.dataset.act === 'leave' && confirm('¿Salir de la sala?')) { api.send({ t: 'leave' }); showJoin('Saliste de la sala. Escribe un código para entrar a otra.'); }
       if (b.dataset.act === 'next') api.send({ t: 'next' });
+      if (b.dataset.act === 'choose') api.send({ t: 'choose', i: Number(b.dataset.i) });
       if (b.dataset.act === 'reroll') api.send({ t: 'reroll' });
       if (b.dataset.act === 'tick') api.send({ t: 'tick', i: Number(b.dataset.i) });
       if (b.dataset.act === 'guess') api.send({ t: 'guess', target: b.dataset.id });
@@ -138,7 +139,7 @@
         (s.myProfile ? 'p' : '') + (s.myFlag ? 'f' : '') + (s.mySketchSent ? 's' : '') + (s.date?.index || '') + (s.sketch?.index || '') + (s.rerolls || '');
       const online = s.players.filter((p) => p.connected).length;
       const bar = `<div class="topbar"><span class="brandmark">${icon('sparkle')} ${esc(session.name)}</span>
-        <span class="row"><button class="outline quit" data-act="leave">Salir</button>${s.questionNumber ? `<span class="pill">${s.game === 'probable' ? 'Pregunta' : 'Ronda'} <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>` : `<span class="pill">Sala <span class="num">${s.code}</span></span>`}</span></div>`;
+        <span class="row"><button class="outline quit" data-act="leave">Salir</button>${s.questionNumber ? `<span class="pill">${s.game === 'probable' || s.game === 'quiz' ? 'Pregunta' : 'Ronda'} <span class="num">${s.questionNumber}/${s.totalQuestions}</span></span>` : `<span class="pill">Sala <span class="num">${s.code}</span></span>`}</span></div>`;
       const next = () => s.nexts.includes(me)
         ? `<div class="advance"><button class="big block" disabled>${icon('check')} Listo</button><p class="muted">${nextsText(s)}</p></div>`
         : `<div class="advance"><button class="big primary block" data-act="next">Siguiente ${icon('arrow')}</button><p class="muted">${nextsText(s)}</p></div>`;
@@ -150,7 +151,7 @@
           <p class="row" style="gap:10px;margin-bottom:20px" data-part="level"></p>
           <div class="players" data-part="players"></div>
           <p class="waiting" style="margin-top:24px">Esperando a los demás<span class="dots"></span></p>`,
-          { players: playersHTML(s), level: s.settings.includes('intensity') ? `Intensidad ${levelPill(s)} <span class="muted">${esc(levelOf(s).hint)}${s.source === 'ia' ? ' · preguntas con IA' : ''}</span>` : '' });
+          { players: playersHTML(s), level: s.game === 'quiz' ? `Cuestionario <span class="pill">${esc(s.quizzes.find((q) => q.id === s.quizId)?.title || '—')}</span>` : s.settings.includes('intensity') ? `Intensidad ${levelPill(s)} <span class="muted">${esc(levelOf(s).hint)}${s.source === 'ia' ? ' · preguntas con IA' : ''}</span>` : '' });
       } else if (s.phase === 'generating') {
         renderView(view, key, `${bar}${generatingHTML()}`);
       } else if (s.phase === 'answer') {
@@ -543,6 +544,28 @@
           <h1 class="q-title">Las historias, <span class="serif">reveladas</span></h1>
           ${storiesHTML(s)}<div data-part="next"></div>`, { next: next() });
         if (fresh && s.stories.some((st) => st.top)) setTimeout(() => $('.ballot') && burst({ particleCount: 60, origin: { y: 0.3 } }), 500);
+      } else if (s.phase === 'ask') {
+        const fresh = renderView(view, key, `${bar}
+          ${quizTitleHTML(s)}
+          <div class="timer-row"><span class="timer num"></span><span class="muted">segundos</span></div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div data-part="pick"></div>`, {
+          pick: s.myChoice === null
+            ? quizOptionsHTML(s, { pick: true })
+            : `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Respuesta <span class="serif" style="display:inline">enviada</span></h2>
+                <p class="muted">${QUIZ_SHAPES[s.myChoice]} ${esc(s.options[s.myChoice])} · ${s.answered.length} de ${online} ya respondieron</p></div>`
+        });
+        if (fresh) startTimer(s.remainingMs, s.durationMs);
+      } else if (s.phase === 'solution') {
+        const m = s.mine;
+        const result = !m || m.i === null ? 'No alcanzaste a responder' : m.correct ? `¡Correcto! <span class="num">+${m.points}</span>` : 'Esta vez no';
+        const fresh = renderView(view, key, `${bar}
+          ${quizTitleHTML(s)}
+          <h2 class="title result-line ${m?.correct ? 'win' : ''}">${result}</h2>
+          ${quizOptionsHTML(s, { mine: m?.i })}
+          ${m ? `<p class="muted" style="margin-top:16px">Vas en el lugar <span class="num">${m.rank}</span> con <span class="num">${m.score}</span> puntos</p>` : ''}
+          <div data-part="next" style="margin-top:20px"></div>`, { next: next() });
+        if (fresh && m?.correct) setTimeout(() => burst({ particleCount: 60, origin: { y: 0.3 } }), 300);
       } else if (s.phase === 'podium') {
         const place = s.podium.findIndex((p) => p.id === me);
         const fresh = renderView(view, key, `${bar}${podiumHTML(s)}

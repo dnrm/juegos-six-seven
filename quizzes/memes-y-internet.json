@@ -1,0 +1,12 @@
+{
+  "title": "Memes e internet",
+  "questions": [
+    { "question": "¿Qué raza de perro es la cara del meme \"Doge\"?", "options": ["Shiba Inu", "Husky", "Chihuahua", "Bulldog"], "answer": 0 },
+    { "question": "¿Qué red social tiene un pajarito como logo original?", "options": ["Facebook", "Twitter", "Snapchat", "TikTok"], "answer": 1 },
+    { "question": "¿Qué significa \"LOL\"?", "options": ["Love Out Loud", "Laughing Out Loud", "Lots Of Love", "Look Over Lunch"], "answer": "Laughing Out Loud" },
+    { "question": "¿Cuánto es 6 + 7, según el meme que tanto se repite en la fiesta?", "options": ["12", "13", "67", "76"], "answer": 1, "time": 10 },
+    { "question": "¿Qué plataforma es famosa por los videos cortos verticales con bailes?", "options": ["Twitch", "LinkedIn", "TikTok", "Spotify"], "answer": 2, "time": 10 },
+    { "question": "¿Qué emoji se usa más para decir \"muerto de risa\"?", "options": ["😂", "😍", "😴", "🙄"], "answer": 0, "time": 10 },
+    { "question": "¿Cuántos caracteres tenía el límite original de un tuit?", "options": ["100", "140", "200", "280"], "answer": 1, "time": 15, "points": 1500 }
+  ]
+}

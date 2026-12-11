@@ -1,0 +1,9 @@
+{
+  "title": "Geografía",
+  "questions": [
+    { "question": "¿En qué país está Machu Picchu?", "options": ["Perú", "Bolivia", "Chile", "Ecuador"], "answer": 0 },
+    { "question": "¿Cuál es el río más largo de Sudamérica?", "options": ["Orinoco", "Amazonas", "Paraná", "Magdalena"], "answer": 1 },
+    { "question": "¿Cuál es la capital de Argentina?", "options": ["Córdoba", "Rosario", "Buenos Aires", "Mendoza"], "answer": 2 },
+    { "question": "¿Cuál de estos países NO tiene costa?", "options": ["Bolivia", "Uruguay", "Colombia", "Venezuela"], "answer": 0 }
+  ]
+}

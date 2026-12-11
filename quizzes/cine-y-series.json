@@ -1,0 +1,12 @@
+{
+  "title": "Cine y series",
+  "questions": [
+    { "question": "¿Cómo se llama el protagonista de Toy Story que es un vaquero?", "options": ["Buzz", "Woody", "Rex", "Slinky"], "answer": 1 },
+    { "question": "¿En qué serie aparece el personaje Walter White?", "options": ["Dark", "Lost", "Breaking Bad", "Narcos"], "answer": 2 },
+    { "question": "¿Qué película tiene la frase \"Que la fuerza te acompañe\"?", "options": ["Star Wars", "Star Trek", "Matrix", "Avatar"], "answer": 0 },
+    { "question": "¿Quién es el mago más famoso de Hogwarts?", "options": ["Gandalf", "Merlín", "Harry Potter", "Doctor Strange"], "answer": "Harry Potter" },
+    { "question": "En Stranger Things, ¿cómo se llama la niña con poderes?", "options": ["Eleven", "Max", "Will", "Robin"], "answer": 0, "time": 15 },
+    { "question": "¿Qué película animada tiene a un pez payaso llamado Nemo?", "options": ["Buscando a Dory", "Buscando a Nemo", "Moana", "Shrek"], "answer": 1, "time": 10 },
+    { "question": "¿Cuántas películas principales tiene la saga de El Señor de los Anillos (trilogía original)?", "options": ["2", "3", "4", "5"], "answer": 1, "time": 12, "points": 1500 }
+  ]
+}
