@@ -1,0 +1,15 @@
+{
+  "title": "Animales",
+  "questions": [
+    { "question": "¿Cuál es el animal más grande del planeta?", "options": ["Elefante africano", "Tiburón ballena", "Ballena azul", "Jirafa"], "answer": 2 },
+    { "question": "¿Cuántas patas tiene una araña?", "options": ["6", "8", "10", "12"], "answer": 1, "time": 10 },
+    { "question": "¿Qué animal es famoso por cambiar de color para camuflarse?", "options": ["Camaleón", "Iguana", "Salamandra", "Gecko"], "answer": 0, "time": 10 },
+    { "question": "¿Qué mamífero puede volar de verdad?", "options": ["Ardilla voladora", "Murciélago", "Colibrí", "Zorro volador"], "answer": 1 },
+    { "question": "¿Cómo se llama el grupo de lobos?", "options": ["Manada", "Rebaño", "Enjambre", "Bandada"], "answer": 0, "time": 10 },
+    { "question": "¿Qué animal es el más rápido en el agua?", "options": ["Delfín", "Pez vela", "Orca", "Atún"], "answer": 1, "time": 25 },
+    { "question": "¿Cuántos corazones tiene un pulpo?", "options": ["1", "2", "3", "8"], "answer": 2 },
+    { "question": "¿Qué animal australiano lleva a sus crías en una bolsa?", "options": ["Koala", "Canguro", "Ornitorrinco", "Dingo"], "answer": 1, "time": 10 },
+    { "question": "¿De qué se alimentan principalmente los pandas?", "options": ["Bambú", "Hojas de eucalipto", "Pescado", "Frutas"], "answer": 0, "time": 10 },
+    { "question": "¿Qué ave no puede volar y vive en la Antártida?", "options": ["Avestruz", "Pingüino", "Kiwi", "Dodo"], "answer": 1, "time": 10 }
+  ]
+}

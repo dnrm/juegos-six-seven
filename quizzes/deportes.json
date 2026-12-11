@@ -1,0 +1,15 @@
+{
+  "title": "Deportes",
+  "questions": [
+    { "question": "¿Cuántos jugadores hay por equipo en la cancha en fútbol?", "options": ["9", "10", "11", "12"], "answer": 2, "time": 10 },
+    { "question": "¿Qué país ganó el Mundial de fútbol de 2022?", "options": ["Francia", "Brasil", "Argentina", "Croacia"], "answer": 2 },
+    { "question": "¿Cada cuántos años se celebran los Juegos Olímpicos de verano?", "options": ["2", "3", "4", "5"], "answer": 2, "time": 10 },
+    { "question": "¿En qué deporte se usa una raqueta y una red, y se gana con «sets»?", "options": ["Tenis", "Golf", "Béisbol", "Rugby"], "answer": 0 },
+    { "question": "¿Cuántos puntos vale un triple en baloncesto?", "options": ["2", "3", "4", "5"], "answer": 1, "time": 10 },
+    { "question": "¿Qué deportista es famoso por el apodo «Rayo» y los 100 metros planos?", "options": ["Usain Bolt", "Carl Lewis", "Michael Phelps", "Justin Gatlin"], "answer": 0 },
+    { "question": "¿Cuántos anillos tiene el símbolo olímpico?", "options": ["4", "5", "6", "7"], "answer": 1, "time": 10 },
+    { "question": "¿En qué deporte se hace un «jonrón»?", "options": ["Béisbol", "Críquet", "Hockey", "Voleibol"], "answer": 0 },
+    { "question": "¿Qué selección ha ganado más Mundiales de fútbol masculinos?", "options": ["Alemania", "Argentina", "Italia", "Brasil"], "answer": 3 },
+    { "question": "¿Cuántos jugadores hay en la cancha por equipo en voleibol?", "options": ["5", "6", "7", "8"], "answer": 1, "time": 10 }
+  ]
+}

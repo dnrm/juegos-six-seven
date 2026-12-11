@@ -1,0 +1,15 @@
+{
+  "title": "Matemáticas",
+  "questions": [
+    { "question": "¿Cuánto es 7 × 8?", "options": ["54", "56", "58", "64"], "answer": 1, "time": 10 },
+    { "question": "¿Cuántos lados tiene un hexágono?", "options": ["5", "6", "7", "8"], "answer": 1, "time": 10 },
+    { "question": "¿Cuál es la raíz cuadrada de 144?", "options": ["10", "11", "12", "14"], "answer": 2, "time": 10 },
+    { "question": "¿Cuánto es el 50% de 240?", "options": ["100", "110", "120", "130"], "answer": 2, "time": 10 },
+    { "question": "¿Cuántos grados suman los ángulos de un triángulo?", "options": ["90", "180", "270", "360"], "answer": 1, "time": 10 },
+    { "question": "¿Cuál de estos es un número primo?", "options": ["21", "27", "29", "33"], "answer": 2, "time": 15 },
+    { "question": "¿Cuánto es 15 + 27 − 12?", "options": ["28", "30", "32", "34"], "answer": 1, "time": 10 },
+    { "question": "¿Cuántos ceros tiene un millón?", "options": ["5", "6", "7", "9"], "answer": 1, "time": 10 },
+    { "question": "¿Cuál es el valor aproximado de π?", "options": ["2,14", "3,14", "4,13", "3,41"], "answer": 1, "time": 10 },
+    { "question": "¿Cuánto es 2 elevado a la 10?", "options": ["512", "1000", "1024", "2048"], "answer": 2, "time": 20 }
+  ]
+}

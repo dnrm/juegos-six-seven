@@ -1,0 +1,15 @@
+{
+  "title": "Videojuegos",
+  "questions": [
+    { "question": "¿Cómo se llama el fontanero hermano de Mario?", "options": ["Wario", "Luigi", "Toad", "Yoshi"], "answer": 1, "time": 10 },
+    { "question": "¿Qué videojuego se juega construyendo con bloques y tiene «creepers»?", "options": ["Roblox", "Fortnite", "Minecraft", "Terraria"], "answer": 2, "time": 10 },
+    { "question": "¿Cómo se llama el erizo azul de Sega?", "options": ["Knuckles", "Tails", "Sonic", "Shadow"], "answer": 2, "time": 10 },
+    { "question": "¿Cuál es el Pokémon número 25 de la Pokédex?", "options": ["Eevee", "Pikachu", "Charmander", "Jigglypuff"], "answer": 1 },
+    { "question": "En «The Legend of Zelda», ¿cómo se llama el protagonista?", "options": ["Zelda", "Ganon", "Link", "Epona"], "answer": 2, "time": 10 },
+    { "question": "¿Qué empresa creó la consola PlayStation?", "options": ["Nintendo", "Sony", "Microsoft", "Sega"], "answer": 1, "time": 10 },
+    { "question": "¿Qué juego popularizó el modo «Battle Royale» con una isla y construcciones?", "options": ["Fortnite", "Among Us", "Overwatch", "Fall Guys"], "answer": 0 },
+    { "question": "En «Among Us», ¿cómo se llama a quien sabotea la nave?", "options": ["Intruso", "Impostor", "Espía", "Traidor"], "answer": 1, "time": 10 },
+    { "question": "¿Qué personaje come píldoras y huye de fantasmas?", "options": ["Pac-Man", "Q*bert", "Kirby", "Donkey Kong"], "answer": 0 },
+    { "question": "¿Cómo se llama la princesa que Mario rescata a menudo?", "options": ["Daisy", "Peach", "Rosalina", "Zelda"], "answer": 1, "time": 10 }
+  ]
+}

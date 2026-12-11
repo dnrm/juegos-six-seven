@@ -1,0 +1,15 @@
+{
+  "title": "Comida",
+  "questions": [
+    { "question": "¿De qué país es originaria la pizza?", "options": ["Francia", "España", "Italia", "Grecia"], "answer": 2, "time": 10 },
+    { "question": "¿Cuál es el ingrediente principal del guacamole?", "options": ["Tomate", "Aguacate", "Cebolla", "Pepino"], "answer": 1, "time": 10 },
+    { "question": "¿De qué país es el sushi?", "options": ["China", "Corea", "Tailandia", "Japón"], "answer": 3, "time": 10 },
+    { "question": "¿Qué fruta es la base del vino?", "options": ["Manzana", "Uva", "Pera", "Cereza"], "answer": 1, "time": 10 },
+    { "question": "¿Con qué se hace tradicionalmente el chocolate?", "options": ["Cacao", "Café", "Vainilla", "Caña de azúcar"], "answer": 0, "time": 10 },
+    { "question": "¿Qué país es famoso por los tacos al pastor?", "options": ["Perú", "México", "Chile", "Cuba"], "answer": 1, "time": 10 },
+    { "question": "¿Cuál es el queso típico de la ensalada griega?", "options": ["Parmesano", "Feta", "Cheddar", "Brie"], "answer": 1 },
+    { "question": "¿Qué especia es la más cara del mundo por peso?", "options": ["Pimienta", "Canela", "Azafrán", "Cúrcuma"], "answer": 2 },
+    { "question": "¿Qué plato peruano es pescado crudo marinado en limón?", "options": ["Ceviche", "Lomo saltado", "Ají de gallina", "Anticuchos"], "answer": 0, "time": 10 },
+    { "question": "¿De qué está hecho el tofu?", "options": ["Arroz", "Soya", "Trigo", "Maíz"], "answer": 1 }
+  ]
+}

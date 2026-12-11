@@ -1,0 +1,15 @@
+{
+  "title": "Tecnología",
+  "questions": [
+    { "question": "¿Qué significan las siglas «WWW»?", "options": ["World Wide Web", "Web Wide World", "World Web Wire", "Wide World Web"], "answer": 0, "time": 10 },
+    { "question": "¿Quién fundó Microsoft junto a Paul Allen?", "options": ["Steve Jobs", "Bill Gates", "Elon Musk", "Mark Zuckerberg"], "answer": 1, "time": 10 },
+    { "question": "¿Qué empresa creó el iPhone?", "options": ["Samsung", "Google", "Apple", "Nokia"], "answer": 2, "time": 10 },
+    { "question": "¿Cuántos bits tiene un byte?", "options": ["4", "8", "16", "32"], "answer": 1, "time": 10 },
+    { "question": "¿Qué lenguaje se usa para dar estilo a las páginas web?", "options": ["HTML", "CSS", "SQL", "Python"], "answer": 1, "time": 10 },
+    { "question": "¿Qué significa «IA»?", "options": ["Internet Avanzado", "Inteligencia Artificial", "Información Automática", "Interfaz Analógica"], "answer": 1, "time": 10 },
+    { "question": "¿Qué red social usa un pájaro azul como logo original?", "options": ["Twitter", "Facebook", "Snapchat", "TikTok"], "answer": 0, "time": 10 },
+    { "question": "¿Qué componente es considerado el «cerebro» de la computadora?", "options": ["RAM", "CPU", "Disco duro", "Tarjeta de video"], "answer": 1, "time": 10 },
+    { "question": "¿Cómo se llama el sistema operativo móvil de Google?", "options": ["iOS", "Android", "Windows Phone", "Symbian"], "answer": 1, "time": 10 },
+    { "question": "¿En qué año se lanzó el primer iPhone?", "options": ["2005", "2007", "2009", "2011"], "answer": 1 }
+  ]
+}

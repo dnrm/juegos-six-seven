@@ -41,7 +41,7 @@ Drop a `.json` file in `quizzes/` and it shows up in the Quiz lobby (new files a
 
 The host can also click **Cargar .json** in the Quiz lobby to load a file straight from their computer (kept in memory for that room only; no need to touch `quizzes/`).
 
-Don't want to write JSON by hand? Open `/builder.html` (also linked from the hub): build the quiz, hit **Descargar .json**, and save the file in `quizzes/`. The builder can also import an existing file to edit it, and keeps an unfinished draft in the browser. Bundled samples: Cultura general, Geografía, Ciencia, Cine y series, Historia, Memes e internet.
+Don't want to write JSON by hand? Open `/builder.html` (also linked from the hub): build the quiz, hit **Descargar .json**, and save the file in `quizzes/`. The builder can also import an existing file to edit it, and keeps an unfinished draft in the browser. Bundled samples: Cultura general, Geografía, Ciencia, Cine y series, Historia, Memes e internet, Música, Deportes, Videojuegos, Animales, Comida, Tecnología, Matemáticas, Mitología, El espacio, Harry Potter. Questions are asked in random order each game.
 
 `options`: 2 to 4 strings. `answer`: 0-based index of the correct option, or its exact text. `time` (seconds, 5-120, default 20) and `points` (default 1000) are optional. A correct answer scores between 50% and 100% of `points`, the faster the more.
 

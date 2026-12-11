@@ -1,0 +1,15 @@
+{
+  "title": "Música",
+  "questions": [
+    { "question": "¿Qué banda cantaba «Bohemian Rhapsody»?", "options": ["The Beatles", "Queen", "Led Zeppelin", "Pink Floyd"], "answer": 1 },
+    { "question": "¿Quién es conocido como el «Rey del Pop»?", "options": ["Elvis Presley", "Prince", "Michael Jackson", "Justin Bieber"], "answer": 2 },
+    { "question": "¿Cuántas cuerdas tiene una guitarra estándar?", "options": ["4", "5", "6", "7"], "answer": 2, "time": 10 },
+    { "question": "¿De qué país es la cantante Shakira?", "options": ["México", "Colombia", "Argentina", "España"], "answer": 1, "time": 10 },
+    { "question": "¿Cuántos integrantes tenía The Beatles?", "options": ["3", "4", "5", "6"], "answer": 1, "time": 10 },
+    { "question": "¿Qué instrumento tiene teclas blancas y negras?", "options": ["Violín", "Piano", "Flauta", "Trompeta"], "answer": 1, "time": 10 },
+    { "question": "¿Qué cantante lanzó el álbum «Thriller»?", "options": ["Michael Jackson", "Madonna", "Whitney Houston", "Stevie Wonder"], "answer": 0 },
+    { "question": "¿Cómo se llama el género musical que nació en Jamaica?", "options": ["Salsa", "Reggae", "Jazz", "Flamenco"], "answer": 1 },
+    { "question": "¿Quién canta «Bad Guy»?", "options": ["Dua Lipa", "Billie Eilish", "Ariana Grande", "Olivia Rodrigo"], "answer": 1 },
+    { "question": "¿Qué cantante puertorriqueño popularizó «Despacito»?", "options": ["Daddy Yankee", "Bad Bunny", "Luis Fonsi", "Ozuna"], "answer": 2 }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Harry Potter",
+  "questions": [
+    { "question": "¿Cómo se llama la escuela de magia de Harry?", "options": ["Beauxbatons", "Durmstrang", "Hogwarts", "Ilvermorny"], "answer": 2, "time": 10 },
+    { "question": "¿Qué casa de Hogwarts tiene como animal una serpiente?", "options": ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"], "answer": 1, "time": 10 },
+    { "question": "¿Cómo se llama el mejor amigo pelirrojo de Harry?", "options": ["Neville", "Draco", "Ron", "Seamus"], "answer": 2, "time": 10 },
+    { "question": "¿En qué andén sale el expreso a Hogwarts?", "options": ["9", "9 ¾", "10", "10 ¾"], "answer": 1, "time": 10 },
+    { "question": "¿Qué deporte se juega volando en escobas?", "options": ["Quidditch", "Snitch", "Gobstones", "Duelo"], "answer": 0, "time": 10 },
+    { "question": "¿Cómo se llama la lechuza de Harry?", "options": ["Errol", "Hedwig", "Pigwidgeon", "Fawkes"], "answer": 1, "time": 10 },
+    { "question": "¿Quién es el director de Hogwarts en los primeros libros?", "options": ["Severus Snape", "Albus Dumbledore", "Minerva McGonagall", "Rubeus Hagrid"], "answer": 1, "time": 10 },
+    { "question": "¿Cuál es el hechizo para desarmar a un oponente?", "options": ["Expelliarmus", "Accio", "Lumos", "Alohomora"], "answer": 0, "time": 15 },
+    { "question": "¿Cómo se llama el villano que no debe ser nombrado?", "options": ["Grindelwald", "Voldemort", "Lucius Malfoy", "Bellatrix"], "answer": 1, "time": 10 },
+    { "question": "¿Qué objeto se esconde en la piedra filosofal de la primera historia?", "options": ["Un diario", "Un elixir de vida", "Un anillo", "Una varita"], "answer": 1, "time": 20 }
+  ]
+}

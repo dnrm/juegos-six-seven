@@ -35,6 +35,16 @@ function parseQuiz(data) {
   return { title: data.title.trim(), questions };
 }
 
+// Fisher-Yates on a copy.
+function shuffled(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 // Invalid files are skipped with a console message instead of breaking the lobby.
 function loadQuizzes() {
   let files = [];
@@ -89,7 +99,9 @@ class QuizRoom extends BaseRoom {
   }
 
   begin() {
-    this.quiz = [...loadQuizzes(), ...this.uploaded].find((q) => q.id === this.quizId); // re-read: edits to the JSON apply without a restart
+    const quiz = [...loadQuizzes(), ...this.uploaded].find((q) => q.id === this.quizId); // re-read: edits to the JSON apply without a restart
+    if (quiz) this.quiz = { ...quiz, questions: shuffled(quiz.questions) }; // random order every game
+    else this.quiz = null;
     if (!this.quiz) {
       this.error = 'No hay cuestionarios. Agrega un archivo .json en la carpeta quizzes/.';
       return this.changed();

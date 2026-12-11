@@ -1,0 +1,15 @@
+{
+  "title": "Mitología",
+  "questions": [
+    { "question": "¿Quién es el dios griego del trueno y rey del Olimpo?", "options": ["Poseidón", "Zeus", "Hades", "Apolo"], "answer": 1, "time": 10 },
+    { "question": "¿Cómo se llama el dios nórdico del trueno que porta un martillo?", "options": ["Odín", "Loki", "Thor", "Balder"], "answer": 2, "time": 10 },
+    { "question": "¿Qué criatura con cabeza de serpientes convertía en piedra con la mirada?", "options": ["Hidra", "Medusa", "Quimera", "Sirena"], "answer": 1, "time": 10 },
+    { "question": "¿Quién es la diosa griega de la sabiduría?", "options": ["Afrodita", "Hera", "Atenea", "Artemisa"], "answer": 2, "time": 10 },
+    { "question": "¿Cómo se llama el dios egipcio con cabeza de chacal asociado a la momificación?", "options": ["Ra", "Anubis", "Horus", "Osiris"], "answer": 1 },
+    { "question": "¿Quién es el dios romano equivalente a Zeus?", "options": ["Marte", "Júpiter", "Neptuno", "Saturno"], "answer": 1, "time": 10 },
+    { "question": "¿Qué héroe griego completó doce trabajos?", "options": ["Aquiles", "Odiseo", "Heracles", "Perseo"], "answer": 2 },
+    { "question": "¿Cómo se llama el caballo alado de la mitología griega?", "options": ["Pegaso", "Centauro", "Unicornio", "Grifo"], "answer": 0, "time": 10 },
+    { "question": "¿Quién es el dios del inframundo en la mitología griega?", "options": ["Hades", "Ares", "Hermes", "Dioniso"], "answer": 0, "time": 10 },
+    { "question": "¿Qué monstruo mitad hombre mitad toro vivía en un laberinto?", "options": ["Cíclope", "Minotauro", "Cerbero", "Sátiro"], "answer": 1, "time": 10 }
+  ]
+}

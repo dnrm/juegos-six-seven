@@ -1,0 +1,15 @@
+{
+  "title": "El espacio",
+  "questions": [
+    { "question": "¿Cuál es el planeta más grande del sistema solar?", "options": ["Saturno", "Júpiter", "Neptuno", "Urano"], "answer": 1, "time": 10 },
+    { "question": "¿Quién fue la primera persona en pisar la Luna?", "options": ["Buzz Aldrin", "Yuri Gagarin", "Neil Armstrong", "Michael Collins"], "answer": 2, "time": 10 },
+    { "question": "¿Cómo se llama nuestra galaxia?", "options": ["Andrómeda", "Vía Láctea", "Triángulo", "Sombrero"], "answer": 1, "time": 10 },
+    { "question": "¿Qué planeta es famoso por sus anillos?", "options": ["Marte", "Venus", "Saturno", "Mercurio"], "answer": 2, "time": 10 },
+    { "question": "¿Cuál es el planeta más cercano al Sol?", "options": ["Venus", "Mercurio", "Marte", "Tierra"], "answer": 1, "time": 10 },
+    { "question": "¿Cuántos planetas tiene el sistema solar?", "options": ["7", "8", "9", "10"], "answer": 1, "time": 10 },
+    { "question": "¿Cómo se llama la estrella en el centro de nuestro sistema solar?", "options": ["Sirio", "Polaris", "El Sol", "Próxima Centauri"], "answer": 2, "time": 10 },
+    { "question": "¿Qué agencia espacial lanzó el telescopio James Webb junto a ESA y CSA?", "options": ["Roscosmos", "NASA", "JAXA", "ISRO"], "answer": 1 },
+    { "question": "¿Cuál es el único satélite natural de la Tierra?", "options": ["Fobos", "Titán", "La Luna", "Europa"], "answer": 2, "time": 10 },
+    { "question": "¿Cómo se llama el planeta enano que fue el noveno planeta hasta 2006?", "options": ["Ceres", "Eris", "Plutón", "Haumea"], "answer": 2, "time": 10 }
+  ]
+}
