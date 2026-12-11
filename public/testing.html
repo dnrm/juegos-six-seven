@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>testing · juegos six seven</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'</script>
+<link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<h1 class="title">Testing</h1>
+<p class="muted">Pantallas del anfitrión con una sala de prueba (Ana, Beto, Caro, Dani). Activa 🙂 brainrot y ✨ celebración en la esquina del anfitrión para ver el podio con todo.</p>
+<div id="list" class="stack" style="gap:12px;margin-top:24px"></div>
+</main>
+<script>
+const games = ['probable', 'census', 'duel', 'excuse', 'worst', 'impostor', 'opinion', 'redflag', 'sketch', 'apology', 'corpse'], phases = [['lobby', 'Lobby'], ['start', 'Primera pantalla'], ['podium', 'Podio']];
+document.getElementById('list').innerHTML = games.map((g) => `<div class="row" style="gap:8px"><strong style="width:7em">${g}</strong>${phases.map(([p, l]) => `<a class="pill" href="/?testing=${g}:${p}" target="_blank">${l}</a>`).join('')}</div>`).join('') +
+  `<div class="row" style="gap:8px"><strong style="width:7em">otros</strong><a class="pill" href="/" target="_blank">Hub</a><a class="pill" href="/play.html" target="_blank">Jugador</a><a class="pill" href="/palabra.html" target="_blank">Palabra</a><a class="pill" href="/fabrica.html" target="_blank">Fábrica</a></div>`;
+</script></body></html>

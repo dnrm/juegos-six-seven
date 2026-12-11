@@ -22,7 +22,7 @@ const GAMES = {
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const HOST_GRACE_MS = 10 * 60_000;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
 const STATIC = { '/vendor/confetti.js': require.resolve('canvas-confetti/dist/confetti.browser.js') };
 
 // ponytail: rooms live in memory on a single instance; a redeploy ends live games. Redis if we ever scale out.
@@ -48,6 +48,18 @@ const server = http.createServer(async (req, res) => {
     if (!/^\d{4}$/.test(code || '')) return res.writeHead(400).end();
     const svg = await QRCode.toString(`${origin(req)}/play.html?code=${code}`, { type: 'svg', margin: 1 });
     return res.writeHead(200, { 'Content-Type': TYPES['.svg'] }).end(svg);
+  }
+  if (url.pathname === '/testing') return fs.readFile(path.join(PUBLIC, 'testing.html'), (e, d) => res.writeHead(200, { 'Content-Type': TYPES['.html'] }).end(d));
+  if (url.pathname === '/testing/state') { // host-screen snapshot of a throwaway room with 4 bots, for visual testing
+    const game = url.searchParams.get('game'), phase = url.searchParams.get('phase');
+    if (!GAMES[game]) return res.writeHead(404).end();
+    const room = new GAMES[game]('0000', () => {});
+    ['Ana', 'Beto', 'Caro', 'Dani'].forEach((n, i) => { const p = room.join(n).player; room.totals.set(p.id, 9 - i * 2); });
+    if (phase !== 'lobby') room.start();
+    if (phase === 'podium') room.finish();
+    const state = room.snapshot();
+    room.close();
+    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(state));
   }
   const file = STATIC[url.pathname] ||
     path.join(PUBLIC, path.normalize(url.pathname === '/' ? '/index.html' : url.pathname));

@@ -20,7 +20,8 @@ const ICONS = {
   sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
-  muted: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>'
+  muted: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  face: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2M9 9.5h.01M15 9.5h.01"/>'
 };
 const icon = (name) => {
   const svg = ICONS[name];
@@ -116,6 +117,32 @@ function clubButton() {
   lights.setAttribute('aria-hidden', 'true');
   lights.innerHTML = '<i></i><i></i><i></i><b></b>';
   document.body.append(b, lights);
+  brainrotButton();
+}
+
+// Brainrot mode (host screen): Italian-brainrot characters spin and bounce around the podium party.
+const BRAINROT = ['/brainrot/tung.png', '/brainrot/tralalero.webp'];
+function brainrotButton() {
+  const root = document.documentElement, b = document.createElement('button');
+  b.className = 'outline mute brainrot-toggle';
+  b.innerHTML = icon('face');
+  b.setAttribute('aria-label', 'Modo brainrot');
+  const paint = () => {
+    const on = localStorage.getItem('brainrot') === '1';
+    root.classList.toggle('brainrot', on);
+    b.setAttribute('aria-pressed', on);
+    b.title = on ? 'Modo brainrot: activado' : 'Modo brainrot: apagado';
+  };
+  b.addEventListener('click', () => { localStorage.setItem('brainrot', root.classList.contains('brainrot') ? '0' : '1'); paint(); });
+  paint();
+  const wrap = document.createElement('div');
+  wrap.className = 'brainrot-crew';
+  wrap.setAttribute('aria-hidden', 'true');
+  const r = (a, z) => a + Math.random() * (z - a);
+  // 10 of each, every one with its own size, speed, start point and spin direction
+  wrap.innerHTML = BRAINROT.flatMap((src) => Array.from({ length: 10 }, () =>
+    `<div class="dancer" style="--w:${r(70, 170).toFixed()}px;animation-duration:${r(4, 10).toFixed(1)}s;animation-delay:-${r(0, 10).toFixed(1)}s"><div style="animation-duration:${r(3, 8).toFixed(1)}s;animation-delay:-${r(0, 8).toFixed(1)}s"><img src="${src}" alt="" style="animation-duration:${r(1, 3).toFixed(1)}s;animation-direction:${Math.random() < 0.5 ? 'reverse' : 'normal'}"></div></div>`)).join('');
+  document.body.append(b, wrap);
 }
 function tone(freq, { at = 0, dur = 0.08, type = 'sine', vol = 0.15, to } = {}) {
   if (muted || !audioCtx || audioCtx.state !== 'running') return;
