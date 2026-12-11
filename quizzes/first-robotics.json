@@ -1,0 +1,17 @@
+{
+  "title": "FIRST Robotics",
+  "questions": [
+    { "question": "¿Qué significa FIRST?", "options": ["For Inspiration and Recognition of Science and Technology", "Future Innovators of Robotics and Science Teams", "Fun Interactive Robotics for Students Today", "Federation of International Robotics and Science Teams"], "answer": 0, "time": 25 },
+    { "question": "¿Quién fundó FIRST en 1989?", "options": ["Elon Musk", "Dean Kamen", "Bill Gates", "Woodie Flowers"], "answer": "Dean Kamen" },
+    { "question": "¿Cómo se llama el valor de FIRST que combina colaborar y competir al mismo tiempo?", "options": ["Cooperación total", "Coopertición", "Competencia amistosa", "Juego limpio"], "answer": 1 },
+    { "question": "¿Qué valor de FIRST consiste en competir con fuerza pero tratando a todos con respeto?", "options": ["Gracious Professionalism", "Fair Play Plus", "Team Spirit", "Robot Ethics"], "answer": 0, "time": 15 },
+    { "question": "¿Cuántos equipos forman una alianza en un partido de FIRST Robotics Competition (FRC)?", "options": ["2", "3", "4", "6"], "answer": 1, "time": 12 },
+    { "question": "¿Cuál es la computadora principal que controla un robot de FRC?", "options": ["Arduino Uno", "Raspberry Pi", "roboRIO", "micro:bit"], "answer": 2, "points": 1500 },
+    { "question": "¿Cuánto dura un partido de FRC (autónomo + teleoperado)?", "options": ["1:30", "2:30", "3:00", "5:00"], "answer": 1, "time": 15 },
+    { "question": "¿Cuántas semanas dura la temporada de construcción de FRC, desde el Kickoff?", "options": ["2", "4", "6", "12"], "answer": "6", "time": 15 },
+    { "question": "¿Qué tipo de rueda permite a un robot moverse de lado (strafe) sin girar?", "options": ["Rueda neumática", "Rueda mecanum", "Rueda de oruga", "Rueda de goma sólida"], "answer": 1 },
+    { "question": "¿Cuál es el premio más importante de FRC, que reconoce el impacto de un equipo en su comunidad?", "options": ["Rookie All-Star", "Engineering Inspiration", "Impact Award", "Judges' Award"], "answer": "Impact Award", "time": 20, "points": 1500 },
+    { "question": "¿Para qué edades es FIRST LEGO League (FLL) Challenge?", "options": ["Primaria y secundaria (aprox. 9-16 años)", "Solo universitarios", "Solo preparatoria", "Adultos"], "answer": 0, "time": 20 },
+    { "question": "¿De qué tamaño máximo es un robot de FIRST Tech Challenge (FTC) al inicio del partido?", "options": ["12 pulgadas", "18 pulgadas", "24 pulgadas", "36 pulgadas"], "answer": 1, "time": 15, "points": 1500 }
+  ]
+}
