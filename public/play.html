@@ -20,6 +20,8 @@
       <form class="card join-card" id="join-form" novalidate>
         <label for="code">Código de la sala</label>
         <input id="code" class="code-input" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="off" placeholder="0000" required>
+        <label style="margin-top:8px">Tu avatar</label>
+        <div class="avatars" id="avatars"></div>
         <label for="name" style="margin-top:8px">Tu nombre</label>
         <input id="name" maxlength="20" autocomplete="nickname" placeholder="¿Cómo te dicen?" required>
         <p class="error" id="error" role="alert"></p>
@@ -41,9 +43,13 @@
       $('#code').value = urlCode;
     }
     if (session) $('#name').value = session.name;
+    let emoji = session?.emoji || AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    const paintAvatars = () => { $('#avatars').innerHTML = AVATARS.map((a) => `<button type="button" class="${a === emoji ? 'on' : ''}" data-e="${a}" aria-label="Avatar ${a}">${a}</button>`).join(''); };
+    paintAvatars();
+    $('#avatars').addEventListener('click', (e) => { const b = e.target.closest('[data-e]'); if (b) { emoji = b.dataset.e; paintAvatars(); } });
 
     const api = connect((api) => {
-      if (session) api.send({ t: 'join', code: session.code, name: session.name, playerId: session.playerId });
+      if (session) api.send({ t: 'join', code: session.code, name: session.name, playerId: session.playerId, emoji: session.emoji });
     }, onMsg);
 
     $('#join-form').addEventListener('submit', (e) => {
@@ -53,7 +59,7 @@
       if (!/^\d{4}$/.test(code)) return ($('#error').textContent = 'El código tiene 4 números. Lo ves en la pantalla grande.');
       if (!pendingName) return ($('#error').textContent = 'Escribe tu nombre para que te puedan votar.');
       $('#error').textContent = '';
-      api.send({ t: 'join', code, name: pendingName });
+      api.send({ t: 'join', code, name: pendingName, emoji });
     });
 
     function showJoin(msg) {
@@ -68,7 +74,7 @@
 
     function onMsg(m) {
       if (m.t === 'joined') {
-        session = { code: m.code, playerId: m.playerId, name: session?.name || pendingName };
+        session = { code: m.code, playerId: m.playerId, name: session?.name || pendingName, emoji: session?.emoji || emoji };
         localStorage.setItem('player', JSON.stringify(session));
       } else if (m.t === 'error') {
         if (session) showJoin(); // auto-rejoin failed (room gone): back to the form
@@ -187,7 +193,7 @@
                   <p class="muted">${guessedText(s)}</p></div>`
               : `<p class="muted" style="margin-top:20px">${s.game === 'opinion' ? `${s.myAgree ? 'De acuerdo' : 'En desacuerdo'}. Ahora, ¿quién la escribió?` : '¿Quién la escribió?'}</p><div class="options" style="margin-top:12px">${s.players.filter((p) => p.id !== me).map((p) =>
                   `<button class="option" data-act="guess" data-id="${p.id}">
-                    <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+                    <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${face(s.players, p)}</span>
                     <span class="grow">${esc(p.name)}</span>${icon('chevron')}
                   </button>`).join('')}</div>`
         });
@@ -307,7 +313,7 @@
                 ? `<div class="sent"><span class="tick">${icon('check')}</span><h2 class="title" style="font-size:1.8rem">Voto <span class="serif" style="display:inline">enviado</span></h2><p class="muted">${s.voted.length} de ${s.voters} ya votaron</p></div>`
                 : `<p class="muted" style="margin-top:12px">¿Quién es el impostor?</p><div class="options" style="margin-top:12px">${s.players.filter((p) => p.id !== me && s.alive.includes(p.id)).map((p) =>
                     `<button class="option" data-act="vote" data-id="${p.id}">
-                      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+                      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${face(s.players, p)}</span>
                       <span class="grow">${esc(p.name)}</span>${icon('chevron')}
                     </button>`).join('')}</div>`
         });
@@ -414,7 +420,7 @@
                   <p class="muted">${guessedText(s)}</p></div>`
               : `<p class="muted" style="margin-top:20px">¿Quién es?</p><div class="options" style="margin-top:12px">${s.players.map((p) =>
                   `<button class="option" data-act="guess" data-id="${p.id}">
-                    <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+                    <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${face(s.players, p)}</span>
                     <span class="grow">${esc(p.name)}${p.id === me ? ' <span class="you">(tú)</span>' : ''}</span>${icon('chevron')}
                   </button>`).join('')}</div>`
         });
@@ -443,7 +449,7 @@
                 <p class="muted">${s.voted.length} de ${online} ya votaron</p></div>`
             : `<div class="options">${s.players.map((p) =>
                 `<button class="option" data-act="vote" data-id="${p.id}">
-                  <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+                  <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${face(s.players, p)}</span>
                   <span class="grow">${esc(p.name)}${p.id === me ? ' <span class="you">(tú)</span>' : ''}</span>${icon('chevron')}
                 </button>`).join('')}</div>`
         });

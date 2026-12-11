@@ -486,3 +486,8 @@ div.quiz-opt { cursor: default; }
 .phone .quiz-opt { flex-direction: column; justify-content: center; gap: 8px; min-height: 150px; padding: 12px; text-align: center; font-size: 1rem; overflow-wrap: anywhere; }
 .phone .quiz-opt .shape { font-size: 2rem; width: auto; }
 .phone .quiz-opt .grow { flex: none; }
+
+.avatars { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.avatars button { width: 48px; height: 48px; padding: 0; font-size: 1.5rem; border-radius: 50%; background: var(--card-2); }
+.avatars button.on { outline: 2px solid var(--lavender); background: var(--ink); }
+.avatar { font-size: 1.05rem; }

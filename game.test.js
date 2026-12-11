@@ -485,3 +485,13 @@ test('host skip ends the running timed phase', () => {
   assert.equal(room.phase, 'results');
   room.close();
 });
+
+test('join keeps a valid avatar, ignores unknown ones, and rejoin by id can change it', () => {
+  const room = new Room('1234', () => {});
+  const a = room.join('Ana', undefined, '🦊').player;
+  assert.equal(a.emoji, '🦊');
+  assert.equal(room.join('Beto', undefined, '<script>').player.emoji, null);
+  room.disconnect(a.id);
+  assert.equal(room.join('Ana', a.id, '🐙').player.emoji, '🐙');
+  room.close();
+});

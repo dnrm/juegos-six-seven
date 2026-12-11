@@ -132,11 +132,11 @@ const handlers = {
     send(ws, { t: 'hosted', code, hostKey });
     broadcast(entry);
   },
-  join(ws, { code, name, playerId }) {
+  join(ws, { code, name, playerId, emoji }) {
     if (ws.entry) return;
     const entry = rooms.get(String(code));
     if (!entry) return send(ws, { t: 'error', msg: 'Sala no encontrada' });
-    const { player, error } = entry.room.join(name, playerId);
+    const { player, error } = entry.room.join(name, playerId, emoji);
     if (error) return send(ws, { t: 'error', msg: error });
     ws.playerId = player.id;
     attach(ws, entry);

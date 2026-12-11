@@ -5,6 +5,7 @@ const { generateQuestions, generateChallenges } = require('./ai');
 const QUESTION_MS = 30_000;
 const PER_ROUND = 3;
 const ROUND_OPTIONS = [3, 5, 10];
+const AVATARS = ['😀','😎','🤪','🥳','🤠','👻','🦄','🐸','🐼','🦊','🐙','🍕']; // players pick one on join; anything else is ignored
 
 const shuffle = (a) => {
   a = [...a];
@@ -62,13 +63,15 @@ class BaseRoom {
     return [...this.players.values()].filter((p) => p.connected);
   }
 
-  join(name, playerId) {
+  join(name, playerId, emoji) {
+    emoji = AVATARS.includes(emoji) ? emoji : null;
     name = String(name || '').trim().slice(0, 20);
     if (!name) return { error: 'Escribe tu nombre' };
     const existing = this.players.get(playerId) ||
       [...this.players.values()].find((p) => !p.connected && p.name.toLowerCase() === name.toLowerCase());
     if (existing) {
       existing.connected = true;
+      if (emoji) existing.emoji = emoji;
       this.changed();
       return { player: existing };
     }
@@ -76,7 +79,7 @@ class BaseRoom {
     if ([...this.players.values()].some((p) => p.name.toLowerCase() === name.toLowerCase())) {
       return { error: 'Ese nombre ya está en uso' };
     }
-    const player = { id: crypto.randomUUID(), name, connected: true };
+    const player = { id: crypto.randomUUID(), name, emoji, connected: true };
     this.players.set(player.id, player);
     this.changed();
     return { player };

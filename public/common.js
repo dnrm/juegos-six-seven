@@ -3,7 +3,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PASTELS = ['#c9b8f2', '#d2e8b0', '#b9d6f2', '#f5c9a9', '#f2b9c8', '#f0e2a2', '#b2e2cf', '#ddd0fa'];
 const colorOf = (players, id) => PASTELS[Math.max(0, players.findIndex((p) => p.id === id)) % PASTELS.length];
-const initial = (name) => esc([...name.trim()][0]?.toUpperCase() || '?');
+const AVATARS = ['😀','😎','🤪','🥳','🤠','👻','🦄','🐸','🐼','🦊','🐙','🍕']; // keep in sync with game.js
+// Avatar content: the emoji the player picked, else the first letter of their name.
+const face = (players, p) => esc(players.find((x) => x.id === p.id)?.emoji || [...p.name.trim()][0]?.toUpperCase() || '?');
 
 // Line icons (Lucide-style paths, 24px grid) + the four-point sparkle mark.
 const ICONS = {
@@ -266,7 +268,7 @@ const generatingHTML = () => `<h1 class="title" style="margin-top:6vh">Generando
 
 const playersHTML = (s, done = [], out = [], kick = false) => s.players.map((p) =>
   `<span ${kick ? `data-act="kick" data-id="${p.id}" title="Expulsar a ${esc(p.name)}"` : ''} class="${kick ? 'kickable ' : ''}player ${p.connected ? '' : 'off'} ${done.includes(p.id) ? 'done' : ''} ${out.includes(p.id) ? 'out' : ''}">
-    <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>${esc(p.name)}<span class="check">${icon('check')}</span>
+    <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${face(s.players, p)}</span>${esc(p.name)}<span class="check">${icon('check')}</span>
   </span>`).join('');
 
 function resultsHTML(s) {
@@ -275,7 +277,7 @@ function resultsHTML(s) {
     const top = i === 0 && r.count > (s.tally[1]?.count ?? 0); // no crown on a tie
     return `<div class="res ${top ? 'top' : ''}" style="animation-delay:${i * 0.08}s">
       ${top ? `<span class="lead-tag">${icon('crown')} El más votado</span>` : ''}
-      <span class="avatar" style="--c:${colorOf(s.players, r.id)}">${initial(r.name)}</span>
+      <span class="avatar" style="--c:${colorOf(s.players, r.id)}">${face(s.players, r)}</span>
       <span class="name">${esc(r.name)}</span>
       <span class="count num">${r.count}</span>
       <span class="line"><i style="--w:${(r.count / max) * 100}%;--c:${colorOf(s.players, r.id)}"></i></span>
@@ -367,7 +369,7 @@ function podiumHTML(s) {
     </div>
     <div class="podium">${step(b, 'p2', 2)}${step(a, 'p1', 1)}${step(c, 'p3', 3)}</div>
     <ol class="rest">${rest.map((p, i) => `<li><span class="place">${i + 4}</span>
-      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${face(s.players, p)}</span>
       <span class="grow">${esc(p.name)}</span><span class="num">${p.votes}</span></li>`).join('')}</ol>`;
 }
 
@@ -440,7 +442,7 @@ function quizOptionsHTML(s, { pick = false, mine = null } = {}) {
     </${tag}>`).join('')}</div>`;
 }
 const quizBoardHTML = (s) => `<ol class="rest">${s.board.map((p, i) => `<li><span class="place">${i + 1}</span>
-  <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+  <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${face(s.players, p)}</span>
   <span class="grow">${esc(p.name)}</span>${p.gained ? `<span class="muted">+${p.gained}</span>` : ''}<span class="num">${p.score}</span></li>`).join('')}</ol>`;
 const quizTitleHTML = (s) => `<div class="q-small"><h1 class="q-title"><span class="serif">${esc(s.question)}</span></h1></div>`;
 
@@ -467,7 +469,7 @@ function tilesHTML(s, hit = s.reveal?.authorId) {
   return `<div class="tiles">${s.players.map((p) => {
     const count = r?.tally.find((t) => t.id === p.id)?.count ?? 0;
     return `<div class="tile ${r && p.id === hit ? 'author' : ''}">
-      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${initial(p.name)}</span>
+      <span class="avatar" style="--c:${colorOf(s.players, p.id)}">${face(s.players, p)}</span>
       <span class="grow">${esc(p.name)}</span>${r ? `<span class="num tile-count">${count}</span>` : ''}
     </div>`;
   }).join('')}</div>`;
